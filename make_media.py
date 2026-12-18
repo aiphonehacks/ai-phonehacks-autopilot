@@ -1,0 +1,151 @@
+"""Build Reel videos and carousel images from posts.json (free tools only).
+
+Usage: python make_media.py [post_id ...]   (no ids = the next unposted post)
+Env:   HANDLE=@yourhandle  AI_IMAGES=1 (free Pollinations images)  VOICE=1 (free edge-tts voice)
+"""
+import asyncio, json, os, subprocess, sys, textwrap, urllib.parse, urllib.request
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "docs" / "media"          # docs/ is served free by GitHub Pages
+HANDLE = os.environ.get("HANDLE", "@yourhandle")
+AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
+VOICE = os.environ.get("VOICE", "0") == "1"
+VOICE_NAME = os.environ.get("VOICE_NAME", "en-US-AndrewNeural")
+FONT_BOLD = next((p for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                              "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"] if Path(p).exists()), None)
+PALETTES = [((20, 24, 82), (128, 40, 180)), ((10, 60, 90), (20, 160, 140)), ((60, 10, 40), (220, 80, 60)),
+            ((15, 15, 15), (60, 60, 160))]
+
+
+def font(size):
+    return ImageFont.truetype(FONT_BOLD, size) if FONT_BOLD else ImageFont.load_default()
+
+
+def gradient(w, h, pid):
+    a, b = PALETTES[pid % len(PALETTES)]
+    img = Image.new("RGB", (w, h))
+    px = img.load()
+    for y in range(h):
+        t = y / h
+        c = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+        for x in range(w):
+            px[x, y] = c
+    return img
+
+
+def ai_background(prompt, w, h, seed):
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) +
+           f"?width={w}&height={h}&nologo=true&seed={seed}")
+    tmp = OUT / f"_bg_{seed}.jpg"
+    try:
+        urllib.request.urlretrieve(url, tmp)
+        img = Image.open(tmp).convert("RGB").resize((w, h))
+        tmp.unlink(missing_ok=True)
+        return img
+    except Exception as e:  # network or service down: fall back to a gradient
+        print("AI image failed, using gradient:", e)
+        return None
+
+
+def slide_image(post, i, slide, w, h):
+    bg = ai_background(slide["image_prompt"], w, h, post["id"] * 100 + i) if AI_IMAGES and slide.get("image_prompt") else None
+    if bg is None:
+        bg = gradient(w, h, post["id"])
+    else:
+        bg = bg.filter(ImageFilter.GaussianBlur(2))
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 150))
+    img = Image.alpha_composite(bg.convert("RGBA"), shade).convert("RGB")
+    d = ImageDraw.Draw(img)
+    hook = i == 0
+    size = 96 if hook else 76
+    f = font(size)
+    lines = []
+    for para in slide["text"].split("\n"):
+        lines += textwrap.wrap(para, width=14 if hook else 18) or [""]
+    lh = int(size * 1.25)
+    y = (h - lh * len(lines)) // 2
+    for line in lines:
+        tw = d.textlength(line, font=f)
+        d.text(((w - tw) / 2, y), line, font=f, fill=(255, 230, 90) if hook else (255, 255, 255),
+               stroke_width=4, stroke_fill=(0, 0, 0))
+        y += lh
+    small = font(40)
+    d.text((60, h - 120), HANDLE, font=small, fill=(255, 255, 255))
+    n = f"{i + 1}/{len(post['slides'])}"
+    d.text((w - 60 - d.textlength(n, font=small), h - 120), n, font=small, fill=(200, 200, 200))
+    return img
+
+
+async def tts(text, path):
+    import edge_tts
+    await edge_tts.Communicate(text, VOICE_NAME).save(str(path))
+
+
+def duration_of(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+def build_reel(post, d):
+    segs, voices = [], []
+    for i, s in enumerate(post["slides"]):
+        img = d / f"slide_{i + 1}.jpg"
+        slide_image(post, i, s, 1080, 1920).save(img, quality=92)
+        dur = max(2.2, 0.38 * len(s["text"].split()) + 1.0)
+        if VOICE:
+            v = d / f"voice_{i + 1}.mp3"
+            try:
+                asyncio.run(tts(s.get("say", s["text"]), v))
+                dur = duration_of(v) + 0.3
+                voices.append((v, dur))
+            except Exception as e:
+                print("voice failed, staying silent:", e)
+        frames = int(dur * 30)
+        seg = d / f"seg_{i + 1}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf",
+                        f"scale=1188:2112,zoompan=z='min(zoom+0.0007,1.06)':d={frames}:s=1080x1920:fps=30,format=yuv420p",
+                        "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", str(seg)], check=True)
+        segs.append(seg)
+    lst = d / "segs.txt"
+    lst.write_text("".join(f"file '{s.name}'\n" for s in segs))
+    video = d / "video_only.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(video)], check=True)
+    out = d / "reel.mp4"
+    music = ROOT / "music.mp3"  # optional: drop a royalty-free track here
+    if voices and len(voices) == len(segs):
+        vl = d / "voices.txt"
+        vl.write_text("".join(f"file '{v.name}'\nduration {du}\n" for v, du in voices))
+        audio = ["-f", "concat", "-safe", "0", "-i", str(vl)]
+    elif music.exists():
+        audio = ["-stream_loop", "-1", "-i", str(music)]
+    else:
+        audio = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), *audio, "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
+    for p in segs + [lst, video]:
+        p.unlink(missing_ok=True)
+    print("reel:", out, f"{duration_of(out):.1f}s")
+
+
+def build_carousel(post, d):
+    for i, s in enumerate(post["slides"]):
+        slide_image(post, i, s, 1080, 1350).save(d / f"slide_{i + 1}.jpg", quality=92)  # JPEG only for the API
+    print("carousel:", d, len(post["slides"]), "slides")
+
+
+def main():
+    posts = {p["id"]: p for p in json.loads((ROOT / "posts.json").read_text())}
+    state = json.loads((ROOT / "state.json").read_text()) if (ROOT / "state.json").exists() else {"posted": []}
+    ids = [int(x) for x in sys.argv[1:]] or [next(i for i in sorted(posts) if i not in state["posted"])]
+    for pid in ids:
+        post = posts[pid]
+        d = OUT / str(pid)
+        d.mkdir(parents=True, exist_ok=True)
+        (build_reel if post["type"] == "reel" else build_carousel)(post, d)
+
+
+if __name__ == "__main__":
+    main()
