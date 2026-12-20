@@ -36,3 +36,9 @@ Claude writes the posts (posts.json) once a month. Everything else runs by itsel
 - Real text-to-video AI (Veo, Kling, Sora and similar) has no free automatable API, so videos are animated AI
   images with text. Their free apps can still be used by hand for an occasional special post.
 - Instagram allows up to 100 API posts a day; this posts 1.
+
+## Post schedule fields
+
+Each post in `posts.json` has `post_on` (planned date, one a day at 21:00 Tbilisi) and `needs` (what must be done first).
+The job always posts the next unposted id, so `post_on` is a plan, not a hard schedule. Queue ends 2027-01-04: ask Claude
+for the next batch around 2026-12-30.

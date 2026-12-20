@@ -1,95 +1,610 @@
 [
- {"id": 1, "type": "reel", "title": "3 free AI tools that feel illegal to know",
-  "slides": [
-   {"text": "3 free AI tools that feel illegal to know", "image_prompt": "glowing smartphone on dark desk, neon purple and blue light, cinematic, no text"},
-   {"text": "1. NotebookLM\nUpload your PDFs and it turns them into a podcast you can listen to", "image_prompt": "headphones and documents floating in soft blue light, cinematic, no text"},
-   {"text": "2. Google Lens\nPoint your camera at any text and copy it, translate it or search it", "image_prompt": "phone camera scanning a printed page, warm light, cinematic, no text"},
-   {"text": "3. Perplexity\nAsk anything and get an answer with sources you can check", "image_prompt": "abstract search interface glowing in dark space, teal light, no text"},
-   {"text": "Save this and follow for a free AI trick every day", "image_prompt": "neon bookmark icon glowing purple, minimal, no text"}],
-  "caption": "3 free AI tools most people still don't use. Which one are you trying first? Tell me in the comments.",
-  "hashtags": ["aitools", "freeaitools", "techtips", "productivity", "ai"]},
- {"id": 2, "type": "reel", "title": "Copy text from any photo",
-  "slides": [
-   {"text": "Stop retyping text from photos", "image_prompt": "person frustrated typing on phone, moody blue light, no text"},
-   {"text": "iPhone: open the photo and long-press the text. Copy it.", "image_prompt": "iphone showing a photo of a sign, clean studio light, no text"},
-   {"text": "Android: open the photo, tap Lens, select the text", "image_prompt": "android phone with camera lens icon glowing green, no text"},
-   {"text": "Works on receipts, signs, slides and handwriting", "image_prompt": "collage of receipt, street sign and whiteboard, soft light, no text"},
-   {"text": "Send this to someone who still retypes everything", "image_prompt": "paper plane made of light flying, purple background, no text"}],
-  "caption": "Your phone already reads text in photos. Did you know this one? Yes or no in the comments.",
-  "hashtags": ["iphonetricks", "androidtips", "phonetricks", "techtips", "lifehacks"]},
- {"id": 3, "type": "carousel", "title": "5 prompts that make AI 10x more useful",
-  "slides": [
-   {"text": "5 prompts that make AI 10x more useful", "image_prompt": "glowing chat bubbles in dark space, purple neon, no text"},
-   {"text": "\"Ask me 5 questions before you answer\"\nIt gets the details it needs first", "image_prompt": "question marks glowing softly, dark blue, no text"},
-   {"text": "\"Give me 3 options, then pick the best one and say why\"", "image_prompt": "three glowing doors in dark room, cinematic, no text"},
-   {"text": "\"Explain it like I'm 12\"\nFor any topic you don't get", "image_prompt": "lightbulb glowing in a classroom, warm, no text"},
-   {"text": "\"Make it shorter and clearer\"\nPaste this after any long answer", "image_prompt": "scissors cutting a ribbon of light, minimal, no text"},
-   {"text": "\"Check your answer for mistakes\"\nAI often catches its own errors", "image_prompt": "magnifying glass over glowing text lines, no text"},
-   {"text": "Save this for your next AI chat", "image_prompt": "neon bookmark icon glowing purple, minimal, no text"}],
-  "caption": "These 5 prompts work in ChatGPT, Claude and Gemini. Save it and tell me which one you use most.",
-  "hashtags": ["aiprompts", "chatgpt", "aitools", "productivity", "promptengineering"]},
- {"id": 4, "type": "reel", "title": "Circle to Search",
-  "slides": [
-   {"text": "Your Android can search anything on your screen", "image_prompt": "android phone glowing with a circle of light on screen, no text"},
-   {"text": "Long-press the home button or the bar at the bottom", "image_prompt": "finger pressing bottom of a phone screen, close-up, soft light, no text"},
-   {"text": "Circle anything: shoes, a plant, a place, a word", "image_prompt": "sneakers and a plant with glowing circle outlines, no text"},
-   {"text": "Google tells you what it is and where to find it", "image_prompt": "map pin and shopping bag glowing, teal, no text"},
-   {"text": "Follow for one phone trick a day", "image_prompt": "smartphone floating with sparkles, purple neon, no text"}],
-  "caption": "Circle to Search works on most new Android phones. Have you tried it? Tell me what you'd circle first.",
-  "hashtags": ["androidtips", "circletosearch", "phonetricks", "techtips", "google"]},
- {"id": 5, "type": "reel", "title": "Translate any menu instantly",
-  "slides": [
-   {"text": "Can't read the menu abroad? Do this", "image_prompt": "restaurant menu in foreign script on a table, cozy light, no text"},
-   {"text": "Open Google Translate and tap the camera", "image_prompt": "phone camera pointed at a menu, bokeh restaurant, no text"},
-   {"text": "The menu turns into your language live on screen", "image_prompt": "glowing translated overlay on paper, magical light, no text"},
-   {"text": "Download the language first and it works offline", "image_prompt": "airplane mode icon glowing, travel vibe, no text"},
-   {"text": "Save this before your next trip", "image_prompt": "suitcase and passport, warm sunset light, no text"}],
-  "caption": "The travel trick I use every trip. Where are you travelling next?",
-  "hashtags": ["traveltips", "googletranslate", "phonetricks", "travelhacks", "techtips"]},
- {"id": 6, "type": "carousel", "title": "Free AI tools for students",
-  "slides": [
-   {"text": "4 free AI tools every student needs", "image_prompt": "student desk with laptop and books, soft purple neon light, no text"},
-   {"text": "NotebookLM\nUpload your notes, ask questions, get a study guide", "image_prompt": "notebook glowing with light lines, no text"},
-   {"text": "Google Lens\nSnap a problem to see how to solve it", "image_prompt": "phone over a math worksheet, desk lamp light, no text"},
-   {"text": "Any AI chat (free tier)\n\"Quiz me on this chapter, one question at a time\"", "image_prompt": "chat bubbles and question cards floating, no text"},
-   {"text": "Grammarly free\nFixes grammar and spelling as you write", "image_prompt": "pen writing glowing letters, minimal, no text"},
-   {"text": "Send this to a classmate", "image_prompt": "paper plane made of light flying, purple background, no text"}],
-  "caption": "Study smarter, not longer. Which tool would help you most this semester?",
-  "hashtags": ["studytips", "aitools", "studentlife", "freeaitools", "productivity"]},
- {"id": 7, "type": "reel", "title": "The prompt that fixes your CV",
-  "slides": [
-   {"text": "This prompt makes your CV 10x better", "image_prompt": "resume paper glowing on dark desk, cinematic, no text"},
-   {"text": "Paste your CV into any AI chat", "image_prompt": "laptop with document on screen, night office, no text"},
-   {"text": "\"Rewrite each bullet to start with an action verb and show a result with a number\"", "image_prompt": "rising bar chart made of light, no text"},
-   {"text": "Then: \"Tailor it to this job ad\" and paste the ad", "image_prompt": "puzzle pieces fitting together in light, no text"},
-   {"text": "Always check it's true before you send it", "image_prompt": "checkmark glowing green, minimal, no text"}],
-  "caption": "A 2-minute CV upgrade with free AI. Want a prompt for cover letters too? Comment \"letter\".",
-  "hashtags": ["cvtips", "jobsearch", "aiprompts", "careertips", "chatgpt"]},
- {"id": 8, "type": "reel", "title": "Your iPhone can read to you",
-  "slides": [
-   {"text": "Your iPhone can read any page out loud", "image_prompt": "iphone with sound waves glowing, purple light, no text"},
-   {"text": "Settings > Accessibility > Spoken Content", "image_prompt": "settings gear glowing softly, minimal, no text"},
-   {"text": "Turn on Speak Screen", "image_prompt": "toggle switch glowing green, minimal, no text"},
-   {"text": "Swipe down with two fingers from the top of any page", "image_prompt": "two fingers swiping on a phone, close-up, soft light, no text"},
-   {"text": "Articles become audiobooks. Follow for more", "image_prompt": "headphones on open book, cozy light, no text"}],
-  "caption": "Perfect for long articles while you walk or cook. Did you know about this setting?",
-  "hashtags": ["iphonetricks", "iphonetips", "phonetricks", "techtips", "productivity"]},
- {"id": 9, "type": "reel", "title": "Make AI explain anything",
-  "slides": [
-   {"text": "Don't understand something? Use this prompt", "image_prompt": "confused emoji made of light, dark background, no text"},
-   {"text": "\"Explain [topic] like I'm 12, with one everyday example\"", "image_prompt": "simple drawing of lightbulb and gears glowing, no text"},
-   {"text": "Then: \"Now give me a 3-question quiz\"", "image_prompt": "quiz cards floating in light, no text"},
-   {"text": "You learn it in 5 minutes instead of an hour", "image_prompt": "stopwatch glowing, minimal, no text"},
-   {"text": "Comment a topic and I'll make the next video on it", "image_prompt": "comment bubble glowing purple, minimal, no text"}],
-  "caption": "My favourite way to learn anything fast. What topic should I explain next?",
-  "hashtags": ["aiprompts", "learnsomethingnew", "aitools", "studytips", "chatgpt"]},
- {"id": 10, "type": "carousel", "title": "3 email prompts that save hours",
-  "slides": [
-   {"text": "Write any email in 10 seconds", "image_prompt": "envelope glowing with light trails, purple neon, no text"},
-   {"text": "Reply: \"Write a polite reply that says yes and asks for the deadline\"", "image_prompt": "reply arrow glowing, minimal, no text"},
-   {"text": "Say no: \"Decline this kindly in 3 sentences and suggest next month\"", "image_prompt": "calendar page glowing, minimal, no text"},
-   {"text": "Follow up: \"Write a short, friendly follow-up to an email I sent a week ago\"", "image_prompt": "clock and envelope in soft light, no text"},
-   {"text": "Save this. Your inbox will thank you", "image_prompt": "neon bookmark icon glowing purple, minimal, no text"}],
-  "caption": "Steal these 3 email prompts. Which email do you hate writing most?",
-  "hashtags": ["emailtips", "aiprompts", "productivity", "worktips", "chatgpt"]}
+  {
+    "id": 1,
+    "type": "reel",
+    "title": "3 free AI tools that feel illegal to know",
+    "slides": [
+      {
+        "text": "3 free AI tools that feel illegal to know",
+        "image_prompt": "glowing smartphone on dark desk, neon purple and blue light, cinematic, no text"
+      },
+      {
+        "text": "1. NotebookLM\nUpload your PDFs and it turns them into a podcast you can listen to",
+        "image_prompt": "headphones and documents floating in soft blue light, cinematic, no text"
+      },
+      {
+        "text": "2. Google Lens\nPoint your camera at any text and copy it, translate it or search it",
+        "image_prompt": "phone camera scanning a printed page, warm light, cinematic, no text"
+      },
+      {
+        "text": "3. Perplexity\nAsk anything and get an answer with sources you can check",
+        "image_prompt": "abstract search interface glowing in dark space, teal light, no text"
+      },
+      {
+        "text": "Save this and follow for a free AI trick every day",
+        "image_prompt": "neon bookmark icon glowing purple, minimal, no text"
+      }
+    ],
+    "caption": "3 free AI tools most people still don't use. Which one are you trying first? Tell me in the comments.",
+    "hashtags": [
+      "aitools",
+      "freeaitools",
+      "techtips",
+      "productivity",
+      "ai"
+    ],
+    "post_on": "2026-12-20",
+    "needs": "none"
+  },
+  {
+    "id": 2,
+    "type": "reel",
+    "title": "Copy text from any photo",
+    "slides": [
+      {
+        "text": "Stop retyping text from photos",
+        "image_prompt": "person frustrated typing on phone, moody blue light, no text"
+      },
+      {
+        "text": "iPhone: open the photo and long-press the text. Copy it.",
+        "image_prompt": "iphone showing a photo of a sign, clean studio light, no text"
+      },
+      {
+        "text": "Android: open the photo, tap Lens, select the text",
+        "image_prompt": "android phone with camera lens icon glowing green, no text"
+      },
+      {
+        "text": "Works on receipts, signs, slides and handwriting",
+        "image_prompt": "collage of receipt, street sign and whiteboard, soft light, no text"
+      },
+      {
+        "text": "Send this to someone who still retypes everything",
+        "image_prompt": "paper plane made of light flying, purple background, no text"
+      }
+    ],
+    "caption": "Your phone already reads text in photos. Did you know this one? Yes or no in the comments.",
+    "hashtags": [
+      "iphonetricks",
+      "androidtips",
+      "phonetricks",
+      "techtips",
+      "lifehacks"
+    ],
+    "post_on": "2026-12-21",
+    "needs": "none"
+  },
+  {
+    "id": 3,
+    "type": "carousel",
+    "title": "5 prompts that make AI 10x more useful",
+    "slides": [
+      {
+        "text": "5 prompts that make AI 10x more useful",
+        "image_prompt": "glowing chat bubbles in dark space, purple neon, no text"
+      },
+      {
+        "text": "\"Ask me 5 questions before you answer\"\nIt gets the details it needs first",
+        "image_prompt": "question marks glowing softly, dark blue, no text"
+      },
+      {
+        "text": "\"Give me 3 options, then pick the best one and say why\"",
+        "image_prompt": "three glowing doors in dark room, cinematic, no text"
+      },
+      {
+        "text": "\"Explain it like I'm 12\"\nFor any topic you don't get",
+        "image_prompt": "lightbulb glowing in a classroom, warm, no text"
+      },
+      {
+        "text": "\"Make it shorter and clearer\"\nPaste this after any long answer",
+        "image_prompt": "scissors cutting a ribbon of light, minimal, no text"
+      },
+      {
+        "text": "\"Check your answer for mistakes\"\nAI often catches its own errors",
+        "image_prompt": "magnifying glass over glowing text lines, no text"
+      },
+      {
+        "text": "Save this for your next AI chat",
+        "image_prompt": "neon bookmark icon glowing purple, minimal, no text"
+      }
+    ],
+    "caption": "These 5 prompts work in ChatGPT, Claude and Gemini. Save it and tell me which one you use most.",
+    "hashtags": [
+      "aiprompts",
+      "chatgpt",
+      "aitools",
+      "productivity",
+      "promptengineering"
+    ],
+    "post_on": "2026-12-22",
+    "needs": "none"
+  },
+  {
+    "id": 4,
+    "type": "reel",
+    "title": "Circle to Search",
+    "slides": [
+      {
+        "text": "Your Android can search anything on your screen",
+        "image_prompt": "android phone glowing with a circle of light on screen, no text"
+      },
+      {
+        "text": "Long-press the home button or the bar at the bottom",
+        "image_prompt": "finger pressing bottom of a phone screen, close-up, soft light, no text"
+      },
+      {
+        "text": "Circle anything: shoes, a plant, a place, a word",
+        "image_prompt": "sneakers and a plant with glowing circle outlines, no text"
+      },
+      {
+        "text": "Google tells you what it is and where to find it",
+        "image_prompt": "map pin and shopping bag glowing, teal, no text"
+      },
+      {
+        "text": "Follow for one phone trick a day",
+        "image_prompt": "smartphone floating with sparkles, purple neon, no text"
+      }
+    ],
+    "caption": "Circle to Search works on most new Android phones. Have you tried it? Tell me what you'd circle first.",
+    "hashtags": [
+      "androidtips",
+      "circletosearch",
+      "phonetricks",
+      "techtips",
+      "google"
+    ],
+    "post_on": "2026-12-23",
+    "needs": "none"
+  },
+  {
+    "id": 5,
+    "type": "reel",
+    "title": "Translate any menu instantly",
+    "slides": [
+      {
+        "text": "Can't read the menu abroad? Do this",
+        "image_prompt": "restaurant menu in foreign script on a table, cozy light, no text"
+      },
+      {
+        "text": "Open Google Translate and tap the camera",
+        "image_prompt": "phone camera pointed at a menu, bokeh restaurant, no text"
+      },
+      {
+        "text": "The menu turns into your language live on screen",
+        "image_prompt": "glowing translated overlay on paper, magical light, no text"
+      },
+      {
+        "text": "Download the language first and it works offline",
+        "image_prompt": "airplane mode icon glowing, travel vibe, no text"
+      },
+      {
+        "text": "Save this before your next trip",
+        "image_prompt": "suitcase and passport, warm sunset light, no text"
+      }
+    ],
+    "caption": "The travel trick I use every trip. Where are you travelling next?",
+    "hashtags": [
+      "traveltips",
+      "googletranslate",
+      "phonetricks",
+      "travelhacks",
+      "techtips"
+    ],
+    "post_on": "2026-12-24",
+    "needs": "none"
+  },
+  {
+    "id": 6,
+    "type": "carousel",
+    "title": "Free AI tools for students",
+    "slides": [
+      {
+        "text": "4 free AI tools every student needs",
+        "image_prompt": "student desk with laptop and books, soft purple neon light, no text"
+      },
+      {
+        "text": "NotebookLM\nUpload your notes, ask questions, get a study guide",
+        "image_prompt": "notebook glowing with light lines, no text"
+      },
+      {
+        "text": "Google Lens\nSnap a problem to see how to solve it",
+        "image_prompt": "phone over a math worksheet, desk lamp light, no text"
+      },
+      {
+        "text": "Any AI chat (free tier)\n\"Quiz me on this chapter, one question at a time\"",
+        "image_prompt": "chat bubbles and question cards floating, no text"
+      },
+      {
+        "text": "Grammarly free\nFixes grammar and spelling as you write",
+        "image_prompt": "pen writing glowing letters, minimal, no text"
+      },
+      {
+        "text": "Send this to a classmate",
+        "image_prompt": "paper plane made of light flying, purple background, no text"
+      }
+    ],
+    "caption": "Study smarter, not longer. Which tool would help you most this semester?",
+    "hashtags": [
+      "studytips",
+      "aitools",
+      "studentlife",
+      "freeaitools",
+      "productivity"
+    ],
+    "post_on": "2026-12-25",
+    "needs": "none"
+  },
+  {
+    "id": 7,
+    "type": "reel",
+    "title": "The prompt that fixes your CV",
+    "slides": [
+      {
+        "text": "This prompt makes your CV 10x better",
+        "image_prompt": "resume paper glowing on dark desk, cinematic, no text"
+      },
+      {
+        "text": "Paste your CV into any AI chat",
+        "image_prompt": "laptop with document on screen, night office, no text"
+      },
+      {
+        "text": "\"Rewrite each bullet to start with an action verb and show a result with a number\"",
+        "image_prompt": "rising bar chart made of light, no text"
+      },
+      {
+        "text": "Then: \"Tailor it to this job ad\" and paste the ad",
+        "image_prompt": "puzzle pieces fitting together in light, no text"
+      },
+      {
+        "text": "Always check it's true before you send it",
+        "image_prompt": "checkmark glowing green, minimal, no text"
+      }
+    ],
+    "caption": "A 2-minute CV upgrade with free AI. Want a prompt for cover letters too? Comment \"letter\".",
+    "hashtags": [
+      "cvtips",
+      "jobsearch",
+      "aiprompts",
+      "careertips",
+      "chatgpt"
+    ],
+    "post_on": "2026-12-26",
+    "needs": "none"
+  },
+  {
+    "id": 8,
+    "type": "reel",
+    "title": "Your iPhone can read to you",
+    "slides": [
+      {
+        "text": "Your iPhone can read any page out loud",
+        "image_prompt": "iphone with sound waves glowing, purple light, no text"
+      },
+      {
+        "text": "Settings > Accessibility > Spoken Content",
+        "image_prompt": "settings gear glowing softly, minimal, no text"
+      },
+      {
+        "text": "Turn on Speak Screen",
+        "image_prompt": "toggle switch glowing green, minimal, no text"
+      },
+      {
+        "text": "Swipe down with two fingers from the top of any page",
+        "image_prompt": "two fingers swiping on a phone, close-up, soft light, no text"
+      },
+      {
+        "text": "Articles become audiobooks. Follow for more",
+        "image_prompt": "headphones on open book, cozy light, no text"
+      }
+    ],
+    "caption": "Perfect for long articles while you walk or cook. Did you know about this setting?",
+    "hashtags": [
+      "iphonetricks",
+      "iphonetips",
+      "phonetricks",
+      "techtips",
+      "productivity"
+    ],
+    "post_on": "2026-12-27",
+    "needs": "none"
+  },
+  {
+    "id": 9,
+    "type": "reel",
+    "title": "Make AI explain anything",
+    "slides": [
+      {
+        "text": "Don't understand something? Use this prompt",
+        "image_prompt": "confused emoji made of light, dark background, no text"
+      },
+      {
+        "text": "\"Explain [topic] like I'm 12, with one everyday example\"",
+        "image_prompt": "simple drawing of lightbulb and gears glowing, no text"
+      },
+      {
+        "text": "Then: \"Now give me a 3-question quiz\"",
+        "image_prompt": "quiz cards floating in light, no text"
+      },
+      {
+        "text": "You learn it in 5 minutes instead of an hour",
+        "image_prompt": "stopwatch glowing, minimal, no text"
+      },
+      {
+        "text": "Comment a topic and I'll make the next video on it",
+        "image_prompt": "comment bubble glowing purple, minimal, no text"
+      }
+    ],
+    "caption": "My favourite way to learn anything fast. What topic should I explain next?",
+    "hashtags": [
+      "aiprompts",
+      "learnsomethingnew",
+      "aitools",
+      "studytips",
+      "chatgpt"
+    ],
+    "post_on": "2026-12-28",
+    "needs": "none"
+  },
+  {
+    "id": 10,
+    "type": "carousel",
+    "title": "3 email prompts that save hours",
+    "slides": [
+      {
+        "text": "Write any email in 10 seconds",
+        "image_prompt": "envelope glowing with light trails, purple neon, no text"
+      },
+      {
+        "text": "Reply: \"Write a polite reply that says yes and asks for the deadline\"",
+        "image_prompt": "reply arrow glowing, minimal, no text"
+      },
+      {
+        "text": "Say no: \"Decline this kindly in 3 sentences and suggest next month\"",
+        "image_prompt": "calendar page glowing, minimal, no text"
+      },
+      {
+        "text": "Follow up: \"Write a short, friendly follow-up to an email I sent a week ago\"",
+        "image_prompt": "clock and envelope in soft light, no text"
+      },
+      {
+        "text": "Save this. Your inbox will thank you",
+        "image_prompt": "neon bookmark icon glowing purple, minimal, no text"
+      }
+    ],
+    "caption": "Steal these 3 email prompts. Which email do you hate writing most?",
+    "hashtags": [
+      "emailtips",
+      "aiprompts",
+      "productivity",
+      "worktips",
+      "chatgpt"
+    ],
+    "post_on": "2026-12-29",
+    "needs": "none"
+  },
+  {
+    "id": 11,
+    "type": "reel",
+    "title": "Paid vs Free AI tools",
+    "post_on": "2026-12-30",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Stop paying for AI tools. Free versions do this:",
+        "image_prompt": "stack of coins next to a glowing phone, dark neon, cinematic, no text"
+      },
+      {
+        "text": "ChatGPT Plus? Try free Gemini or Claude for daily chats",
+        "image_prompt": "two glowing chat bubbles on a dark desk, blue and purple light, no text"
+      },
+      {
+        "text": "Midjourney? Try free Ideogram or Bing Image Creator",
+        "image_prompt": "paint brush made of light over a canvas, cinematic, no text"
+      },
+      {
+        "text": "Grammarly Premium? Ask any free AI: fix my grammar, keep my tone",
+        "image_prompt": "pen hovering over glowing paper, warm light, no text"
+      },
+      {
+        "text": "Paid only wins when you need heavy limits every day",
+        "image_prompt": "scale balancing coins and a phone, minimal neon, no text"
+      },
+      {
+        "text": "Save this before your next subscription renews",
+        "image_prompt": "glowing bookmark icon, purple, minimal, no text"
+      }
+    ],
+    "caption": "Paid vs free AI: most people only need the free versions. Which paid tool would you cancel? Comment below.",
+    "hashtags": [
+      "aitools",
+      "freeaitools",
+      "chatgpt",
+      "techtips",
+      "ai"
+    ]
+  },
+  {
+    "id": 12,
+    "type": "reel",
+    "title": "3 AI prompts for New Year goals",
+    "post_on": "2026-12-31",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Use AI to actually keep your 2027 goals",
+        "image_prompt": "fireworks reflected in a phone screen, night city, cinematic, no text"
+      },
+      {
+        "text": "Prompt 1: Turn my goal into 12 monthly steps",
+        "image_prompt": "calendar pages glowing in the dark, no text"
+      },
+      {
+        "text": "Prompt 2: Make a 10-minute daily habit for this goal",
+        "image_prompt": "small glowing clock on a desk, morning light, no text"
+      },
+      {
+        "text": "Prompt 3: Ask me 5 questions every Sunday to check my progress",
+        "image_prompt": "notebook with checkmarks, soft blue light, no text"
+      },
+      {
+        "text": "Save this and start tonight",
+        "image_prompt": "neon bookmark icon, purple, no text"
+      }
+    ],
+    "caption": "New year, new goals, but this time with an AI coach for free. What's your #1 goal for 2027?",
+    "hashtags": [
+      "newyeargoals",
+      "aiprompts",
+      "chatgpt",
+      "productivity",
+      "ai"
+    ]
+  },
+  {
+    "id": 13,
+    "type": "reel",
+    "title": "Hidden iPhone trick: Back Tap",
+    "post_on": "2027-01-01",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Your iPhone has a secret button on the back",
+        "image_prompt": "back of a smartphone glowing, studio light, no text"
+      },
+      {
+        "text": "Settings > Accessibility > Touch > Back Tap",
+        "image_prompt": "settings gears floating in blue light, no text"
+      },
+      {
+        "text": "Double tap: screenshot. Triple tap: flashlight",
+        "image_prompt": "finger tapping the back of a phone, light ripples, no text"
+      },
+      {
+        "text": "Works on iPhone 8 and newer",
+        "image_prompt": "row of phones on a shelf, minimal, no text"
+      },
+      {
+        "text": "Send this to an iPhone user who doesn't know",
+        "image_prompt": "paper plane made of light, purple, no text"
+      }
+    ],
+    "caption": "Back Tap is the most underrated iPhone feature. What would you set yours to?",
+    "hashtags": [
+      "iphonetricks",
+      "iphonetips",
+      "phonetricks",
+      "techtips",
+      "lifehacks"
+    ]
+  },
+  {
+    "id": 14,
+    "type": "reel",
+    "title": "Summarize any YouTube video with AI",
+    "post_on": "2027-01-02",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Don't watch a 1-hour video. Read it in 1 minute",
+        "image_prompt": "hourglass next to a phone playing a video, cinematic, no text"
+      },
+      {
+        "text": "Copy the YouTube link",
+        "image_prompt": "chain link glowing in neon, dark background, no text"
+      },
+      {
+        "text": "Paste it into free Gemini: summarize this video in 5 points",
+        "image_prompt": "glowing list of five lines, minimal, no text"
+      },
+      {
+        "text": "Ask follow-up questions about any part",
+        "image_prompt": "chat bubbles floating in purple light, no text"
+      },
+      {
+        "text": "Follow for a free AI trick every day",
+        "image_prompt": "neon follow icon, minimal, no text"
+      }
+    ],
+    "caption": "This saves me hours every week. What's the longest video you'd summarize first?",
+    "hashtags": [
+      "aitools",
+      "youtubetips",
+      "gemini",
+      "productivity",
+      "ai"
+    ]
+  },
+  {
+    "id": 15,
+    "type": "reel",
+    "title": "Android trick: hidden storage cleaner",
+    "post_on": "2027-01-03",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Your Android phone is full of junk you can't see",
+        "image_prompt": "overflowing phone storage visualized as boxes, no text"
+      },
+      {
+        "text": "Open Files by Google > Clean",
+        "image_prompt": "folder icon glowing green, dark background, no text"
+      },
+      {
+        "text": "Delete duplicates, old downloads and big videos",
+        "image_prompt": "trash bin made of light, minimal, no text"
+      },
+      {
+        "text": "Free up GBs in under a minute",
+        "image_prompt": "rising bar of light, cinematic, no text"
+      },
+      {
+        "text": "Save this for when your phone says storage full",
+        "image_prompt": "neon bookmark icon, no text"
+      }
+    ],
+    "caption": "Storage full again? Try this and tell me how many GB you freed.",
+    "hashtags": [
+      "androidtips",
+      "androidtricks",
+      "phonetricks",
+      "techtips",
+      "lifehacks"
+    ]
+  },
+  {
+    "id": 16,
+    "type": "reel",
+    "title": "Turn a photo of notes into a quiz",
+    "post_on": "2027-01-04",
+    "needs": "Queue posts #1-#10 published (automatic, one a day)",
+    "slides": [
+      {
+        "text": "Students: turn your notes into a quiz in 10 seconds",
+        "image_prompt": "notebook and phone on a desk, warm lamp light, no text"
+      },
+      {
+        "text": "Take a photo of your notes",
+        "image_prompt": "phone camera over handwritten pages, no text"
+      },
+      {
+        "text": "Send it to free ChatGPT or Gemini: make 10 quiz questions",
+        "image_prompt": "question marks glowing in blue light, no text"
+      },
+      {
+        "text": "Answer them and ask AI to check you",
+        "image_prompt": "checkmark of light, minimal, no text"
+      },
+      {
+        "text": "Share this with a friend who has exams",
+        "image_prompt": "paper plane of light, purple, no text"
+      }
+    ],
+    "caption": "The easiest way to study smarter. Tag a friend with exams coming up.",
+    "hashtags": [
+      "studytips",
+      "aitools",
+      "students",
+      "chatgpt",
+      "ai"
+    ]
+  }
 ]
