@@ -36,3 +36,15 @@ Claude writes the posts (posts.json) once a month. Everything else runs by itsel
 - Real text-to-video AI (Veo, Kling, Sora and similar) has no free automatable API, so videos are animated AI
   images with text. Their free apps can still be used by hand for an occasional special post.
 - Instagram allows up to 100 API posts a day; this posts 1.
+
+## Post schedule fields
+
+Each post in `posts.json` has `post_on` (planned date, one a day at 21:00 Tbilisi) and `needs` (what must be done first).
+The job always posts the next unposted id, so `post_on` is a plan, not a hard schedule. Queue ends 2027-01-04: ask Claude
+for the next batch around 2026-12-30.
+
+## Images, dates and safety checks
+- Backgrounds come first from your own images in Drive "Ai Phonehacks > 02 Images" (needs the `GDRIVE_SA_JSON` secret). Name them `YYYY-MM-DD.png` (all slides of the post planned that day) or `YYYY-MM-DD_s2.png` (only slide 2). Otherwise backgrounds use Nano Banana (`gemini-2.5-flash-image`, about $0.04 per image, paid from the Cloud credits) when the `GEMINI_API_KEY` secret is set. If it fails, free Pollinations is used, then a plain gradient.
+- A post is only built and posted on or after its `post_on` date (Tbilisi time), so PRs with future posts can be merged early.
+- The job stops if the `HANDLE` variable is empty, and after posting it checks the post is live. Any failure fails the job, and GitHub emails you.
+- `Test media (never posts)` builds one carousel as a downloadable artifact, with no Instagram access.

@@ -3,7 +3,7 @@
 Needs env: IG_USER_ID, IG_ACCESS_TOKEN, MEDIA_BASE_URL (e.g. https://<you>.github.io/<repo>/media)
 Posting only happens when POSTING_ENABLED=true; otherwise it prints what it would post (dry run).
 """
-import json, os, sys, time, urllib.request
+import datetime, json, os, sys, time, urllib.request
 from pathlib import Path
 import requests
 
@@ -47,14 +47,33 @@ def wait_container(cid):
     sys.exit("Container timed out")
 
 
+def today():
+    """Today's date in Tbilisi (UTC+4), so post_on dates match the local calendar."""
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)).date().isoformat()
+
+
+def next_post(posts, state):
+    """First unposted post (by id) whose post_on date is today or earlier. Posts without post_on are always due."""
+    for p in sorted(posts, key=lambda p: p["id"]):
+        if p["id"] in state["posted"]:
+            continue
+        if p.get("post_on", "") > today():
+            print(f"Next post #{p['id']} is planned for {p['post_on']}; nothing to post today.")
+            return None
+        return p
+    print("Queue empty: ask Claude for the next batch of posts.")
+    return None
+
+
 def main():
     posts = json.loads((ROOT / "posts.json").read_text())
     state_path = ROOT / "state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"posted": []}
-    post = next((p for p in sorted(posts, key=lambda p: p["id"]) if p["id"] not in state["posted"]), None)
+    post = next_post(posts, state)
     if not post:
-        print("Queue empty: ask Claude for the next batch of posts.")
         return
+    if LIVE and not (USER and TOKEN and BASE):
+        sys.exit("Missing IG_USER_ID, IG_ACCESS_TOKEN or MEDIA_BASE_URL: not posting.")
     caption = post["caption"].strip() + "\n\nVisuals and voice made with AI. App names are for info only, not sponsored.\n\n" + " ".join("#" + h for h in post["hashtags"][:5])
     media = f"{BASE}/{post['id']}"
     print(f"Next post #{post['id']} ({post['type']}): {post['title']}\n{caption}\n")
@@ -77,6 +96,9 @@ def main():
     wait_container(cid)
     res = call("POST", f"{USER}/media_publish", creation_id=cid)
     print("Published media id:", res.get("id"))
+    # Check the post is really live; any error here fails the job and GitHub emails you.
+    info = call("GET", res["id"], fields="permalink,media_type,timestamp")
+    print("Live:", info.get("permalink"), info.get("media_type"), info.get("timestamp"))
     state["posted"].append(post["id"])
     state_path.write_text(json.dumps(state, indent=2))
 
