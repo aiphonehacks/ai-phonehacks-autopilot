@@ -1,15 +1,20 @@
 """Build Reel videos and carousel images from posts.json (free tools only).
 
 Usage: python make_media.py [post_id ...]   (no ids = the next unposted post)
-Env:   HANDLE=@yourhandle  AI_IMAGES=1 (free Pollinations images)  VOICE=1 (free edge-tts voice)
+Env:   HANDLE=@yourhandle (required)  AI_IMAGES=1  VOICE=1 (free edge-tts voice)
+       GEMINI_API_KEY=... uses Nano Banana (Gemini image model, paid from Cloud credits); if it is
+       missing or fails, free Pollinations is used, then a plain gradient.
 """
-import asyncio, json, os, subprocess, sys, textwrap, urllib.parse, urllib.request
+import asyncio, base64, io, json, os, subprocess, sys, textwrap, urllib.parse, urllib.request
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+import requests
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs" / "media"          # docs/ is served free by GitHub Pages
-HANDLE = os.environ.get("HANDLE", "@yourhandle")
+HANDLE = os.environ.get("HANDLE", "").strip()
+GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")  # cheapest Nano Banana model
 AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
 VOICE = os.environ.get("VOICE", "0") == "1"
 VOICE_NAME = os.environ.get("VOICE_NAME", "en-US-AndrewNeural")
@@ -35,7 +40,33 @@ def gradient(w, h, pid):
     return img
 
 
+def gemini_background(prompt, w, h):
+    """One Nano Banana image per slide. Returns None on any failure so we can fall back."""
+    if not GEMINI_KEY:
+        return None
+    ratio = "9:16" if h > w * 1.5 else "4:5"
+    body = {"contents": [{"parts": [{"text": prompt + ", vertical photo, no text, no letters, no logos"}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": ratio}}}
+    try:
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+                          headers={"x-goog-api-key": GEMINI_KEY}, json=body, timeout=120)
+        r.raise_for_status()
+        for part in r.json()["candidates"][0]["content"]["parts"]:
+            data = part.get("inlineData") or part.get("inline_data")
+            if data:
+                img = Image.open(io.BytesIO(base64.b64decode(data["data"]))).convert("RGB")
+                print("Nano Banana image ok")
+                return ImageOps.fit(img, (w, h))
+        print("Nano Banana returned no image, falling back")
+    except Exception as e:
+        print("Nano Banana failed, falling back:", str(e)[:200])
+    return None
+
+
 def ai_background(prompt, w, h, seed):
+    img = gemini_background(prompt, w, h)
+    if img is not None:
+        return img
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) +
            f"?width={w}&height={h}&nologo=true&seed={seed}")
     tmp = OUT / f"_bg_{seed}.jpg"
@@ -137,9 +168,17 @@ def build_carousel(post, d):
 
 
 def main():
-    posts = {p["id"]: p for p in json.loads((ROOT / "posts.json").read_text())}
+    if not HANDLE or HANDLE == "@yourhandle":
+        sys.exit("HANDLE is empty: set the HANDLE repo variable (e.g. @ai.phonehacks) before building media.")
+    from post import next_post
+    plist = json.loads((ROOT / "posts.json").read_text())
+    posts = {p["id"]: p for p in plist}
     state = json.loads((ROOT / "state.json").read_text()) if (ROOT / "state.json").exists() else {"posted": []}
-    ids = [int(x) for x in sys.argv[1:]] or [next(i for i in sorted(posts) if i not in state["posted"])]
+    if sys.argv[1:]:
+        ids = [int(x) for x in sys.argv[1:]]
+    else:
+        nxt = next_post(plist, state)
+        ids = [nxt["id"]] if nxt else []
     for pid in ids:
         post = posts[pid]
         d = OUT / str(pid)

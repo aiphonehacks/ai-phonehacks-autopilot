@@ -16,7 +16,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - run: pip install -q pillow requests edge-tts
       - name: Build media for the next post
-        env: { HANDLE: "${{ vars.HANDLE }}", AI_IMAGES: "1", VOICE: "${{ vars.VOICE || '0' }}" }
+        env: { HANDLE: "${{ vars.HANDLE }}", AI_IMAGES: "1", VOICE: "${{ vars.VOICE || '0' }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
         run: python make_media.py
       - name: Publish media to GitHub Pages
         run: |
