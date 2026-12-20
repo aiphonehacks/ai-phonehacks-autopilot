@@ -44,7 +44,7 @@ The job always posts the next unposted id, so `post_on` is a plan, not a hard sc
 for the next batch around 2026-12-30.
 
 ## Images, dates and safety checks
-- Backgrounds use Nano Banana (`gemini-2.5-flash-image`, about $0.04 per image, paid from the Cloud credits) when the `GEMINI_API_KEY` secret is set. If it fails, free Pollinations is used, then a plain gradient.
+- Backgrounds come first from your own images in Drive "Ai Phonehacks > 02 Images" (needs the `GDRIVE_SA_JSON` secret). Name them `YYYY-MM-DD.png` (all slides of the post planned that day) or `YYYY-MM-DD_s2.png` (only slide 2). Otherwise backgrounds use Nano Banana (`gemini-2.5-flash-image`, about $0.04 per image, paid from the Cloud credits) when the `GEMINI_API_KEY` secret is set. If it fails, free Pollinations is used, then a plain gradient.
 - A post is only built and posted on or after its `post_on` date (Tbilisi time), so PRs with future posts can be merged early.
 - The job stops if the `HANDLE` variable is empty, and after posting it checks the post is live. Any failure fails the job, and GitHub emails you.
 - `Test media (never posts)` builds one carousel as a downloadable artifact, with no Instagram access.

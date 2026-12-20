@@ -2,6 +2,8 @@
 
 Usage: python make_media.py [post_id ...]   (no ids = the next unposted post)
 Env:   HANDLE=@yourhandle (required)  AI_IMAGES=1  VOICE=1 (free edge-tts voice)
+       GDRIVE_SA_JSON=... (service account key) uses your own images from Drive "02 Images" first,
+       named YYYY-MM-DD_sN.png for slide N of the post planned that day, or YYYY-MM-DD.png for all its slides.
        GEMINI_API_KEY=... uses Nano Banana (Gemini image model, paid from Cloud credits); if it is
        missing or fails, free Pollinations is used, then a plain gradient.
 """
@@ -13,6 +15,9 @@ import requests
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs" / "media"          # docs/ is served free by GitHub Pages
 HANDLE = os.environ.get("HANDLE", "").strip()
+DRIVE_SA = os.environ.get("GDRIVE_SA_JSON", "").strip()
+DRIVE_FOLDER = os.environ.get("DRIVE_FOLDER_ID", "1eoZ5q41OeDe7UGtSSVU0zqkL7NNAIWfD")  # Ai Phonehacks > 02 Images
+_drive = {}
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")  # cheapest Nano Banana model
 AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
@@ -38,6 +43,47 @@ def gradient(w, h, pid):
         for x in range(w):
             px[x, y] = c
     return img
+
+
+def drive_session():
+    """Read-only Drive session from the service account, plus {file name without extension: id}."""
+    if "s" not in _drive:
+        _drive["s"], _drive["files"] = None, {}
+        if DRIVE_SA:
+            try:
+                from google.oauth2 import service_account
+                from google.auth.transport.requests import AuthorizedSession
+                creds = service_account.Credentials.from_service_account_info(
+                    json.loads(DRIVE_SA), scopes=["https://www.googleapis.com/auth/drive.readonly"])
+                s = AuthorizedSession(creds)
+                r = s.get("https://www.googleapis.com/drive/v3/files", timeout=60, params={
+                    "q": f"'{DRIVE_FOLDER}' in parents and trashed=false and mimeType contains 'image/'",
+                    "fields": "files(id,name)", "pageSize": 1000})
+                r.raise_for_status()
+                _drive["s"] = s
+                _drive["files"] = {f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]}
+                print(f"Drive: {len(_drive['files'])} images in 02 Images")
+            except Exception as e:
+                print("Drive not available, skipping:", str(e)[:200])
+    return _drive["s"], _drive["files"]
+
+
+def drive_background(post, i, w, h):
+    day = post.get("post_on")
+    s, files = drive_session()
+    if not (s and day):
+        return None
+    fid = files.get(f"{day}_s{i + 1}") or files.get(day)
+    if not fid:
+        return None
+    try:
+        r = s.get(f"https://www.googleapis.com/drive/v3/files/{fid}", params={"alt": "media"}, timeout=120)
+        r.raise_for_status()
+        print(f"Drive image used for slide {i + 1}")
+        return ImageOps.fit(Image.open(io.BytesIO(r.content)).convert("RGB"), (w, h))
+    except Exception as e:
+        print("Drive image failed, falling back:", str(e)[:200])
+        return None
 
 
 def gemini_background(prompt, w, h):
@@ -81,7 +127,9 @@ def ai_background(prompt, w, h, seed):
 
 
 def slide_image(post, i, slide, w, h):
-    bg = ai_background(slide["image_prompt"], w, h, post["id"] * 100 + i) if AI_IMAGES and slide.get("image_prompt") else None
+    bg = drive_background(post, i, w, h)
+    if bg is None and AI_IMAGES and slide.get("image_prompt"):
+        bg = ai_background(slide["image_prompt"], w, h, post["id"] * 100 + i)
     if bg is None:
         bg = gradient(w, h, post["id"])
     else:
