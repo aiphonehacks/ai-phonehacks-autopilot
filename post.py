@@ -15,12 +15,19 @@ BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 
 
+def fail(msg):
+    """Exit with an error that also shows as a GitHub annotation (readable without the log)."""
+    msg = str(msg).replace(TOKEN, "***") if TOKEN else str(msg)
+    print(f"::error::{msg[:900]}")
+    sys.exit(1)
+
+
 def call(method, path, **params):
     params["access_token"] = TOKEN
     r = requests.request(method, f"{API}/{path}", data=params if method == "POST" else None,
                          params=params if method == "GET" else None, timeout=60)
     if r.status_code >= 400:
-        sys.exit(f"Instagram API error {r.status_code}: {r.text}")
+        fail(f"Instagram API error {r.status_code}: {r.text}")
     return r.json()
 
 
@@ -33,7 +40,7 @@ def wait_public(url, minutes=10):
         except Exception:
             pass
         time.sleep(10)
-    sys.exit(f"Media never became public: {url}")
+    fail(f"Media never became public: {url}")
 
 
 def wait_container(cid):
@@ -42,9 +49,9 @@ def wait_container(cid):
         if st.get("status_code") == "FINISHED":
             return
         if st.get("status_code") in ("ERROR", "EXPIRED"):
-            sys.exit(f"Container failed: {st}")
+            fail(f"Container failed: {st}")
         time.sleep(10)
-    sys.exit("Container timed out")
+    fail("Container timed out")
 
 
 def today():
@@ -73,7 +80,8 @@ def main():
     if not post:
         return
     if LIVE and not (USER and TOKEN and BASE):
-        sys.exit("Missing IG_USER_ID, IG_ACCESS_TOKEN or MEDIA_BASE_URL: not posting.")
+        missing = [n for n, v in (("IG_USER_ID", USER), ("IG_ACCESS_TOKEN", TOKEN), ("MEDIA_BASE_URL", BASE)) if not v]
+        fail("Missing settings (names only): " + ", ".join(missing))
     caption = post["caption"].strip() + "\n\nVisuals and voice made with AI. App names are for info only, not sponsored.\n\n" + " ".join("#" + h for h in post["hashtags"][:5])
     media = f"{BASE}/{post['id']}"
     print(f"Next post #{post['id']} ({post['type']}): {post['title']}\n{caption}\n")
