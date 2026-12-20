@@ -69,7 +69,7 @@ def drive_session():
 
 
 def drive_background(post, i, w, h):
-    day = post.get("post_on")
+    day = post.get("image_on") or post.get("post_on")  # image_on keeps old image names valid after a date shift
     s, files = drive_session()
     if not (s and day):
         return None

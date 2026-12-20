@@ -40,8 +40,9 @@ Claude writes the posts (posts.json) once a month. Everything else runs by itsel
 ## Post schedule fields
 
 Each post in `posts.json` has `post_on` (planned date, one a day at 21:00 Tbilisi) and `needs` (what must be done first).
-The job posts the next unposted id, but never before its `post_on` date. Queue ends 2027-01-04: ask Claude
-for the next batch around 2026-12-30.
+The job posts the next unposted id, but never before its `post_on` date. Queue ends 2027-01-05: ask Claude
+for the next batch around 2026-12-31. Optional `image_on` makes the Drive image lookup use another date
+(used for posts 1–8 after the start moved to Dec 21).
 
 ## Images, dates and safety checks
 - Backgrounds come first from your own images in Drive "Ai Phonehacks > 02 Images" (needs the `GDRIVE_SA_JSON` secret). Name them `YYYY-MM-DD.png` (all slides of the post planned that day) or `YYYY-MM-DD_s2.png` (only slide 2). Otherwise backgrounds use Nano Banana (`gemini-2.5-flash-image`, about $0.04 per image, paid from the Cloud credits) when the `GEMINI_API_KEY` secret is set. If it fails, free Pollinations is used, then a plain gradient.
