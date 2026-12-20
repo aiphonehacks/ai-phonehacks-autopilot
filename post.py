@@ -9,8 +9,8 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 API = "https://graph.instagram.com/" + os.environ.get("GRAPH_VERSION", "v24.0")
-USER = os.environ.get("IG_USER_ID", "")
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
+USER = os.environ.get("IG_USER_ID", "").strip().strip("\"'")
+TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip().strip("\"'")  # tolerate pasted spaces, newlines or quotes
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 
