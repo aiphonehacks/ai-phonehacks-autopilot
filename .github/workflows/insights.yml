@@ -1,0 +1,23 @@
+name: Save insights (read-only)
+on:
+  schedule:
+    - cron: "0 20 * * *"   # 20:00 UTC = 00:00 Tbilisi, after the day's post
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: daily-post
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python insights.py
+      - run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add insights.csv && git commit -m "insights" && git push || echo "no change"

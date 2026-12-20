@@ -48,3 +48,4 @@ for the next batch around 2026-12-30.
 - A post is only built and posted on or after its `post_on` date (Tbilisi time), so PRs with future posts can be merged early.
 - The job stops if the `HANDLE` variable is empty, and after posting it checks the post is live. Any failure fails the job, and GitHub emails you.
 - `Test media (never posts)` builds one carousel as a downloadable artifact, with no Instagram access.
+- `Save insights (read-only)` runs nightly at 00:00 Tbilisi and writes likes, comments, reach, saves, shares and views per post to `insights.csv`. Claude uses it to adjust the next week's topics and formats.
