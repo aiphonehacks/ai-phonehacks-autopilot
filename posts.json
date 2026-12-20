@@ -33,8 +33,9 @@
       "productivity",
       "ai"
     ],
-    "post_on": "2026-12-20",
-    "needs": "none"
+    "post_on": "2026-12-21",
+    "needs": "none",
+    "image_on": "2026-12-20"
   },
   {
     "id": 2,
@@ -70,8 +71,9 @@
       "techtips",
       "lifehacks"
     ],
-    "post_on": "2026-12-21",
-    "needs": "none"
+    "post_on": "2026-12-22",
+    "needs": "none",
+    "image_on": "2026-12-21"
   },
   {
     "id": 3,
@@ -115,8 +117,9 @@
       "productivity",
       "promptengineering"
     ],
-    "post_on": "2026-12-22",
-    "needs": "none"
+    "post_on": "2026-12-23",
+    "needs": "none",
+    "image_on": "2026-12-22"
   },
   {
     "id": 4,
@@ -152,8 +155,9 @@
       "techtips",
       "google"
     ],
-    "post_on": "2026-12-23",
-    "needs": "none"
+    "post_on": "2026-12-24",
+    "needs": "none",
+    "image_on": "2026-12-23"
   },
   {
     "id": 5,
@@ -189,8 +193,9 @@
       "travelhacks",
       "techtips"
     ],
-    "post_on": "2026-12-24",
-    "needs": "none"
+    "post_on": "2026-12-25",
+    "needs": "none",
+    "image_on": "2026-12-24"
   },
   {
     "id": 6,
@@ -230,8 +235,9 @@
       "freeaitools",
       "productivity"
     ],
-    "post_on": "2026-12-25",
-    "needs": "none"
+    "post_on": "2026-12-26",
+    "needs": "none",
+    "image_on": "2026-12-25"
   },
   {
     "id": 7,
@@ -267,8 +273,9 @@
       "careertips",
       "chatgpt"
     ],
-    "post_on": "2026-12-26",
-    "needs": "none"
+    "post_on": "2026-12-27",
+    "needs": "none",
+    "image_on": "2026-12-26"
   },
   {
     "id": 8,
@@ -304,8 +311,9 @@
       "techtips",
       "productivity"
     ],
-    "post_on": "2026-12-27",
-    "needs": "none"
+    "post_on": "2026-12-28",
+    "needs": "none",
+    "image_on": "2026-12-27"
   },
   {
     "id": 9,
@@ -341,7 +349,7 @@
       "studytips",
       "chatgpt"
     ],
-    "post_on": "2026-12-28",
+    "post_on": "2026-12-29",
     "needs": "none"
   },
   {
@@ -378,14 +386,14 @@
       "worktips",
       "chatgpt"
     ],
-    "post_on": "2026-12-29",
+    "post_on": "2026-12-30",
     "needs": "none"
   },
   {
     "id": 11,
     "type": "reel",
     "title": "Paid vs Free AI tools",
-    "post_on": "2026-12-30",
+    "post_on": "2026-12-31",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
@@ -426,7 +434,7 @@
     "id": 12,
     "type": "reel",
     "title": "3 AI prompts for New Year goals",
-    "post_on": "2026-12-31",
+    "post_on": "2027-01-01",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
@@ -463,7 +471,7 @@
     "id": 13,
     "type": "reel",
     "title": "Hidden iPhone trick: Back Tap",
-    "post_on": "2027-01-01",
+    "post_on": "2027-01-02",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
@@ -500,7 +508,7 @@
     "id": 14,
     "type": "reel",
     "title": "Summarize any YouTube video with AI",
-    "post_on": "2027-01-02",
+    "post_on": "2027-01-03",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
@@ -537,7 +545,7 @@
     "id": 15,
     "type": "reel",
     "title": "Android trick: hidden storage cleaner",
-    "post_on": "2027-01-03",
+    "post_on": "2027-01-04",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
@@ -574,7 +582,7 @@
     "id": 16,
     "type": "reel",
     "title": "Turn a photo of notes into a quiz",
-    "post_on": "2027-01-04",
+    "post_on": "2027-01-05",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
       {
