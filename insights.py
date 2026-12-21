@@ -9,9 +9,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
-API = "https://graph.instagram.com/" + os.environ.get("GRAPH_VERSION", "v24.0")
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip().strip("\"'")
-USER = os.environ.get("IG_USER_ID", "").strip().strip("\"'") or "me"
+from ig import API, TOKEN, resolve_user
 METRICS = ["reach", "saved", "shares", "views", "total_interactions"]
 
 
@@ -39,8 +37,12 @@ def insights(mid):
 def main():
     if not TOKEN:
         fail("IG_ACCESS_TOKEN missing")
+    user, note = resolve_user()
+    print(f"::notice::{note}")
+    if not user:
+        fail(note)
     posts = {p["title"]: p for p in json.loads((ROOT / "posts.json").read_text())}
-    rows, url = [], f"{USER}/media"
+    rows, url = [], f"{user}/media"
     params = {"fields": "id,caption,media_type,timestamp,permalink,like_count,comments_count", "limit": 50}
     d = get(url, **params)
     if "error" in d:
