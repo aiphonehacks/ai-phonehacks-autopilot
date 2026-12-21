@@ -13,9 +13,10 @@ Claude writes the posts (posts.json) once a month. Everything else runs by itsel
    Upload every file from this folder, including the hidden `.github` folder.
 3. **GitHub Pages:** repo Settings > Pages > Deploy from a branch > `main` / `docs`. Your media URL will be
    `https://<github-user>.github.io/<repo>/media`.
-4. **Meta developer app (free):** at developers.facebook.com create an app, choose the Instagram use case
-   ("Instagram API with Instagram login"), add your Instagram account, and generate an access token with
-   `instagram_business_basic` and `instagram_business_content_publish`. Copy the token and your Instagram user ID.
+4. **Meta developer app (free):** at developers.facebook.com create an app with the Instagram API use case.
+   New apps only offer "Unified login": create a system-user access token (starts with `EAA`, never expires) with
+   `instagram_basic` and `instagram_content_publish` (plus insights if offered). Older apps may give an Instagram-login
+   token (`IGAA...`). `ig.py` detects the type and uses the right API, and finds the Instagram account id itself.
    The app can stay in development mode because it only posts to your own account.
 5. **Secrets:** repo Settings > Secrets and variables > Actions.
    - Secrets: `IG_USER_ID`, `IG_ACCESS_TOKEN`
@@ -26,7 +27,8 @@ Claude writes the posts (posts.json) once a month. Everything else runs by itsel
 
 ## Keep it running
 
-- The Instagram token lasts about 60 days: generate a new one and replace the `IG_ACCESS_TOKEN` secret before then.
+- A system-user token (`EAA...`) does not expire. An Instagram-login token (`IGAA...`) lasts about 60 days: replace the `IG_ACCESS_TOKEN` secret before then.
+- Errors show up as annotations on the failed run (tokens are always hidden).
 - When the queue runs low, ask Claude for the next 30 posts and replace `posts.json`.
 - Optional: put a royalty-free track at `music.mp3` for background audio, or set variable `VOICE` = `1` for an AI voice.
 
