@@ -61,7 +61,8 @@ def drive_session():
                 r = s.get("https://www.googleapis.com/drive/v3/files", timeout=60, params={
                     "q": f"'{DRIVE_FOLDER}' in parents and trashed=false and mimeType contains 'image/'",
                     "fields": "files(id,name)", "pageSize": 1000})
-                r.raise_for_status()
+                if not r.ok:
+                    raise RuntimeError(f"{r.status_code}: {r.text[:300]}")
                 _drive["s"] = s
                 _drive["files"] = {f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]}
                 print(f"::notice::Drive: {len(_drive['files'])} images in 02 Images")
