@@ -44,7 +44,9 @@ def main():
     params = {"fields": "id,caption,media_type,timestamp,permalink,like_count,comments_count", "limit": 50}
     d = get(url, **params)
     if "error" in d:
-        fail(f"Instagram API error: {d['error']}")
+        odd = sum(1 for c in TOKEN if not c.isalnum())
+        fail(f"Instagram API error: {d['error']} | token check: length {len(TOKEN)}, starts with {TOKEN[:4]!r}, "
+             f"non-letter/digit chars {odd}")
     for m in d.get("data", []):
         cap = (m.get("caption") or "").split("\n")[0]
         pid = next((p["id"] for p in posts.values() if p["caption"].strip().split("\n")[0] == cap), "")
