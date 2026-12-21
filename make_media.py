@@ -230,8 +230,12 @@ def main():
     for pid in ids:
         post = posts[pid]
         d = OUT / str(pid)
+        if not sys.argv[1:] and (d / ".built").exists():
+            print(f"post {pid} already built, reusing it (no new AI images)")
+            continue
         d.mkdir(parents=True, exist_ok=True)
         (build_reel if post["type"] == "reel" else build_carousel)(post, d)
+        (d / ".built").write_text(post.get("post_on", "") + "\n")
 
 
 if __name__ == "__main__":

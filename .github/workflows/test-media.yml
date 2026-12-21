@@ -2,10 +2,7 @@ name: Test media (never posts)
 # Builds one carousel with Nano Banana backgrounds and uploads it as a downloadable artifact.
 # No Instagram secrets here, and nothing is committed, so it can never post.
 on:
-  push:
-    branches: ["claude/**"]
-    paths: ["make_media.py", ".github/workflows/test-media.yml"]
-  workflow_dispatch: {}
+  workflow_dispatch: {}   # manual only: each run makes up to 7 paid Nano Banana images
 permissions:
   contents: read
 jobs:
