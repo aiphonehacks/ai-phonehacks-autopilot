@@ -62,7 +62,12 @@ def drive_session():
                     "q": f"'{DRIVE_FOLDER}' in parents and trashed=false and mimeType contains 'image/'",
                     "fields": "files(id,name)", "pageSize": 1000})
                 if not r.ok:
-                    raise RuntimeError(f"{r.status_code}: {r.text[:300]}")
+                    try:
+                        err = r.json()["error"]
+                        why = f"{err.get('message', '')} | reason: {(err.get('errors') or [{}])[0].get('reason', '')}"
+                    except Exception:
+                        why = r.text[:200]
+                    raise RuntimeError(f"{r.status_code} " + why.replace("{", "(").replace("}", ")"))
                 _drive["s"] = s
                 _drive["files"] = {f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]}
                 print(f"::notice::Drive: {len(_drive['files'])} images in 02 Images")
