@@ -18,6 +18,8 @@ HANDLE = os.environ.get("HANDLE", "").strip()
 DRIVE_SA = os.environ.get("GDRIVE_SA_JSON", "").strip()
 DRIVE_FOLDER = os.environ.get("DRIVE_FOLDER_ID", "1eoZ5q41OeDe7UGtSSVU0zqkL7NNAIWfD")  # Ai Phonehacks > 02 Images
 _drive = {}
+PAID_IMAGES = os.environ.get("PAID_IMAGES", "true").strip().lower() != "false"  # repo variable switch
+SOURCES = {}  # what each slide's background came from, saved as sources.json
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")  # cheapest Nano Banana model
 AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
@@ -59,12 +61,18 @@ def drive_session():
                 r = s.get("https://www.googleapis.com/drive/v3/files", timeout=60, params={
                     "q": f"'{DRIVE_FOLDER}' in parents and trashed=false and mimeType contains 'image/'",
                     "fields": "files(id,name)", "pageSize": 1000})
-                r.raise_for_status()
+                if not r.ok:
+                    try:
+                        err = r.json()["error"]
+                        why = f"{err.get('message', '')} | reason: {(err.get('errors') or [{}])[0].get('reason', '')}"
+                    except Exception:
+                        why = r.text[:200]
+                    raise RuntimeError(f"{r.status_code} " + why.replace("{", "(").replace("}", ")"))
                 _drive["s"] = s
                 _drive["files"] = {f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]}
-                print(f"Drive: {len(_drive['files'])} images in 02 Images")
+                print(f"::notice::Drive: {len(_drive['files'])} images in 02 Images")
             except Exception as e:
-                print("Drive not available, skipping:", str(e)[:200])
+                print("::warning::Drive not available, skipping: " + str(e)[:300])
     return _drive["s"], _drive["files"]
 
 
@@ -80,6 +88,7 @@ def drive_background(post, i, w, h):
         r = s.get(f"https://www.googleapis.com/drive/v3/files/{fid}", params={"alt": "media"}, timeout=120)
         r.raise_for_status()
         print(f"Drive image used for slide {i + 1}")
+        SOURCES.setdefault("drive", []).append(next(n for n, v in files.items() if v == fid))
         return ImageOps.fit(Image.open(io.BytesIO(r.content)).convert("RGB"), (w, h))
     except Exception as e:
         print("Drive image failed, falling back:", str(e)[:200])
@@ -88,7 +97,7 @@ def drive_background(post, i, w, h):
 
 def gemini_background(prompt, w, h):
     """One Nano Banana image per slide. Returns None on any failure so we can fall back."""
-    if not GEMINI_KEY:
+    if not GEMINI_KEY or not PAID_IMAGES:
         return None
     ratio = "9:16" if h > w * 1.5 else "4:5"
     body = {"contents": [{"parts": [{"text": prompt + ", vertical photo, no text, no letters, no logos"}]}],
@@ -102,6 +111,7 @@ def gemini_background(prompt, w, h):
             if data:
                 img = Image.open(io.BytesIO(base64.b64decode(data["data"]))).convert("RGB")
                 print("Nano Banana image ok")
+                SOURCES["nano_banana"] = SOURCES.get("nano_banana", 0) + 1
                 return ImageOps.fit(img, (w, h))
         print("Nano Banana returned no image, falling back")
     except Exception as e:
@@ -120,6 +130,7 @@ def ai_background(prompt, w, h, seed):
         urllib.request.urlretrieve(url, tmp)
         img = Image.open(tmp).convert("RGB").resize((w, h))
         tmp.unlink(missing_ok=True)
+        SOURCES["pollinations"] = SOURCES.get("pollinations", 0) + 1
         return img
     except Exception as e:  # network or service down: fall back to a gradient
         print("AI image failed, using gradient:", e)
@@ -230,8 +241,20 @@ def main():
     for pid in ids:
         post = posts[pid]
         d = OUT / str(pid)
+        if not sys.argv[1:] and (d / ".built").exists():
+            print(f"post {pid} already built, reusing it (no new AI images)")
+            continue
         d.mkdir(parents=True, exist_ok=True)
+        day = post.get("image_on") or post.get("post_on")
+        _, files = drive_session()
+        have = sum(1 for i in range(len(post["slides"])) if files.get(f"{day}_s{i + 1}") or files.get(day))
+        need = len(post["slides"]) - have
+        print(f"::notice::Post {pid}: {have} slide images from Drive, AI images needed: {'true' if need else 'false'} ({need})"
+              + ("" if PAID_IMAGES or not need else ", paid images off, using free ones"))
+        SOURCES.clear()
         (build_reel if post["type"] == "reel" else build_carousel)(post, d)
+        (d / "sources.json").write_text(json.dumps(SOURCES, indent=1) + "\n")
+        (d / ".built").write_text(post.get("post_on", "") + "\n")
 
 
 if __name__ == "__main__":

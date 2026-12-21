@@ -2,10 +2,7 @@ name: Test media (never posts)
 # Builds one carousel with Nano Banana backgrounds and uploads it as a downloadable artifact.
 # No Instagram secrets here, and nothing is committed, so it can never post.
 on:
-  push:
-    branches: ["claude/**"]
-    paths: ["make_media.py", ".github/workflows/test-media.yml"]
-  workflow_dispatch: {}
+  workflow_dispatch: {}   # manual only: each run makes up to 7 paid Nano Banana images
 permissions:
   contents: read
 jobs:
@@ -18,7 +15,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
       - run: pip install -q pillow requests google-auth
       - name: Build post 3 (carousel, 7 images)
-        env: { HANDLE: "${{ vars.HANDLE }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}" }
+        env: { HANDLE: "${{ vars.HANDLE }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", PAID_IMAGES: "${{ vars.PAID_IMAGES || 'true' }}" }
         run: python make_media.py 3 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
         with: { name: test-media, path: "docs/media/3\nbuild.log" }
