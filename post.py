@@ -8,9 +8,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
-API = "https://graph.instagram.com/" + os.environ.get("GRAPH_VERSION", "v24.0")
-USER = os.environ.get("IG_USER_ID", "").strip().strip("\"'")
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip().strip("\"'")  # tolerate pasted spaces, newlines or quotes
+from ig import API, TOKEN, GIVEN_USER as USER, resolve_user
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 
@@ -79,6 +77,10 @@ def main():
     post = next_post(posts, state)
     if not post:
         return
+    global USER
+    if LIVE and TOKEN:
+        USER, note = resolve_user()
+        print(f"::notice::{note}")
     if LIVE and not (USER and TOKEN and BASE):
         missing = [n for n, v in (("IG_USER_ID", USER), ("IG_ACCESS_TOKEN", TOKEN), ("MEDIA_BASE_URL", BASE)) if not v]
         fail("Missing settings (names only): " + ", ".join(missing))
