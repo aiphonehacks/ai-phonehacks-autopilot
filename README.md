@@ -48,6 +48,8 @@ for the next batch around 2026-12-31. Optional `image_on` makes the Drive image 
 - Backgrounds come first from your own images in Drive "Ai Phonehacks > 02 Images" (needs the `GDRIVE_SA_JSON` secret). Name them `YYYY-MM-DD.png` (all slides of the post planned that day) or `YYYY-MM-DD_s2.png` (only slide 2). Otherwise backgrounds use Nano Banana (`gemini-2.5-flash-image`, about $0.04 per image, paid from the Cloud credits) when the `GEMINI_API_KEY` secret is set. If it fails, free Pollinations is used, then a plain gradient.
 - A post is only built and posted on or after its `post_on` date (Tbilisi time), so PRs with future posts can be merged early.
 - The job stops if the `HANDLE` variable is empty, and after posting it checks the post is live. Any failure fails the job, and GitHub emails you.
+- Before building, the job checks how many slides have a Drive image and notes `AI images needed: true/false`. Nano Banana is called only for the missing ones, and never if the repo variable `PAID_IMAGES` is `false` (then free Pollinations is used). Each post's `sources.json` lists the Drive files it used.
+- Used images: Duet (or you) can move files listed in `sources.json` into `02 Images/used`. The job only reads files directly in 02 Images, so moved files are never reused.
 - Only one image per date in 02 Images: if two files share a name, either one may be used.
 - `Test media (never posts)` builds one carousel as a downloadable artifact, with no Instagram access.
 - `Save insights (read-only)` runs nightly at 00:00 Tbilisi and writes likes, comments, reach, saves, shares and views per post to `insights.csv`. Duet reads it for a daily email (12:00) and a weekly report (Mondays 10:00), and Claude uses it to adjust the next week's topics and formats.
