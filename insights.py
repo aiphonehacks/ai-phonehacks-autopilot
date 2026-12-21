@@ -10,9 +10,15 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 API = "https://graph.instagram.com/" + os.environ.get("GRAPH_VERSION", "v24.0")
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
-USER = os.environ.get("IG_USER_ID", "") or "me"
+TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip().strip("\"'")
+USER = os.environ.get("IG_USER_ID", "").strip().strip("\"'") or "me"
 METRICS = ["reach", "saved", "shares", "views", "total_interactions"]
+
+
+def fail(msg):
+    """Error as a GitHub annotation, with the token hidden."""
+    print("::error::" + (str(msg).replace(TOKEN, "***") if TOKEN else str(msg))[:900])
+    sys.exit(1)
 
 
 def get(path, **params):
@@ -32,13 +38,13 @@ def insights(mid):
 
 def main():
     if not TOKEN:
-        sys.exit("IG_ACCESS_TOKEN missing")
+        fail("IG_ACCESS_TOKEN missing")
     posts = {p["title"]: p for p in json.loads((ROOT / "posts.json").read_text())}
     rows, url = [], f"{USER}/media"
     params = {"fields": "id,caption,media_type,timestamp,permalink,like_count,comments_count", "limit": 50}
     d = get(url, **params)
     if "error" in d:
-        sys.exit(f"Instagram API error: {d['error']}")
+        fail(f"Instagram API error: {d['error']}")
     for m in d.get("data", []):
         cap = (m.get("caption") or "").split("\n")[0]
         pid = next((p["id"] for p in posts.values() if p["caption"].strip().split("\n")[0] == cap), "")
