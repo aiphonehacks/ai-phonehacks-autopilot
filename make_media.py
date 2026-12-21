@@ -64,9 +64,9 @@ def drive_session():
                 r.raise_for_status()
                 _drive["s"] = s
                 _drive["files"] = {f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]}
-                print(f"Drive: {len(_drive['files'])} images in 02 Images")
+                print(f"::notice::Drive: {len(_drive['files'])} images in 02 Images")
             except Exception as e:
-                print("Drive not available, skipping:", str(e)[:200])
+                print("::warning::Drive not available, skipping: " + str(e)[:300])
     return _drive["s"], _drive["files"]
 
 
