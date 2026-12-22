@@ -15,6 +15,7 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 | `posts.json` | Post queue. Each post has `id`, `type` (reel/carousel), `slides`, caption, `post_on`, optional `image_on`. |
 | `state.json` | Ids already posted, so nothing posts twice. Written by the job. |
 | `make_media.py` | Builds slides/Reel for the next post into `docs/media/<id>/`. |
+| `sound.py` | Sound check: a silent Reel is never built or posted. |
 | `post.py`, `ig.py` | Publishes via the Instagram API and checks the post is live. |
 | `insights.py` | Nightly stats into `insights.csv`. |
 | `docs/media/` | Media served by GitHub Pages; Instagram downloads it from there. Written by the job. |
@@ -23,9 +24,12 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 
 - **Daily Instagram post** (17:00 UTC): builds the next unposted post, never before its `post_on` date
   (Tbilisi time), pushes the media, posts, checks it is live. Any failure fails the job and GitHub emails you.
+  Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
+  Instagram first). It never touches the queue.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
   post to `insights.csv`. Duet reads it for its daily and weekly emails.
-- **Test media (never posts)**: builds post 3 as a downloadable artifact, with no Instagram access.
+- **Test media (never posts)**: builds the post you choose (`post_id`, default 3) as a downloadable
+  artifact, with no Instagram access.
 
 ## Settings (repo Settings > Secrets and variables > Actions)
 
@@ -52,7 +56,9 @@ account is read-only.
 
 ## Audio
 
-Optional AI voice (`VOICE=1`) and an optional royalty-free `music.mp3` in the repo root. The API cannot add
+AI voice (`VOICE=1`) or a royalty-free `music.mp3` in the repo root; a Reel needs one of them. The free voice
+service sometimes drops the connection, so each slide is tried 6 times. If it still fails, or the Reel is quieter
+than -50 dB, the job fails and nothing is posted: run the workflow again later that day. The API cannot add
 Instagram's licensed music. Flow Reels with the "AI info" label are posted by hand, not by this job.
 
 ## Queue

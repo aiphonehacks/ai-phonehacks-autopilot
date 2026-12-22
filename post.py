@@ -2,14 +2,17 @@
 
 Needs env: IG_USER_ID, IG_ACCESS_TOKEN, MEDIA_BASE_URL (e.g. https://<you>.github.io/<repo>/media)
 Posting only happens when POSTING_ENABLED=true; otherwise it prints what it would post (dry run).
+REPOST_ID=<id> posts that already-posted post again from its saved media, without touching the queue.
 """
-import datetime, json, os, sys, time, urllib.request
+import datetime, hashlib, json, os, sys, time, urllib.request
 from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
+from sound import check_sound
 from ig import API, TOKEN, GIVEN_USER as USER, resolve_user
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
+REPOST_ID = os.environ.get("REPOST_ID", "").strip()
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 
 
@@ -39,6 +42,20 @@ def wait_public(url, minutes=10):
             pass
         time.sleep(10)
     fail(f"Media never became public: {url}")
+
+
+def public_reel(url, local, minutes=10):
+    """Wait until the public Reel is exactly the local file (not an older copy), and return its URL."""
+    want = hashlib.sha256(local.read_bytes()).hexdigest()
+    url = f"{url}?v={want[:12]}"  # a new address per version, so no cache serves the old video
+    for _ in range(minutes * 6):
+        try:
+            if hashlib.sha256(urllib.request.urlopen(url, timeout=60).read()).hexdigest() == want:
+                return url
+        except Exception:
+            pass
+        time.sleep(10)
+    fail(f"The current Reel never became public: {url}")
 
 
 def wait_container(cid):
@@ -74,7 +91,13 @@ def main():
     posts = json.loads((ROOT / "posts.json").read_text())
     state_path = ROOT / "state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"posted": []}
-    post = next_post(posts, state)
+    if REPOST_ID:
+        # Only something already posted, so a repost can never send a future post early.
+        post = next((p for p in posts if str(p["id"]) == REPOST_ID and p["id"] in state["posted"]), None)
+        if not post:
+            fail(f"REPOST_ID {REPOST_ID} is not an already-posted post")
+    else:
+        post = next_post(posts, state)
     if not post:
         return
     global USER
@@ -87,12 +110,17 @@ def main():
     caption = post["caption"].strip() + "\n\nVisuals and voice made with AI. App names are for info only, not sponsored.\n\n" + " ".join("#" + h for h in post["hashtags"][:5])
     media = f"{BASE}/{post['id']}"
     print(f"Next post #{post['id']} ({post['type']}): {post['title']}\n{caption}\n")
+    reel = ROOT / "docs" / "media" / str(post["id"]) / "reel.mp4"
+    if post["type"] == "reel":
+        try:
+            check_sound(reel)
+        except Exception as e:
+            fail(e)
     if not LIVE:
         print("DRY RUN: set POSTING_ENABLED=true to publish.")
         return
     if post["type"] == "reel":
-        wait_public(f"{media}/reel.mp4")
-        cid = call("POST", f"{USER}/media", media_type="REELS", video_url=f"{media}/reel.mp4",
+        cid = call("POST", f"{USER}/media", media_type="REELS", video_url=public_reel(f"{media}/reel.mp4", reel),
                    caption=caption, share_to_feed="true")["id"]
     else:
         kids = []
@@ -109,7 +137,8 @@ def main():
     # Check the post is really live; any error here fails the job and GitHub emails you.
     info = call("GET", res["id"], fields="permalink,media_type,timestamp")
     print("Live:", info.get("permalink"), info.get("media_type"), info.get("timestamp"))
-    state["posted"].append(post["id"])
+    if post["id"] not in state["posted"]:
+        state["posted"].append(post["id"])
     state_path.write_text(json.dumps(state, indent=2))
 
 
