@@ -1,21 +1,38 @@
-name: Test media (never posts)
-# Builds one carousel with Nano Banana backgrounds and uploads it as a downloadable artifact.
-# No Instagram secrets here, and nothing is committed, so it can never post.
+name: Preview media (never posts)
+# Every morning: builds today's post, checks a Reel's sound, saves the media, and comments the link on the
+# "Daily post preview" issue (GitHub emails Giorgi). The 21:00 job then posts exactly this media.
+# No Instagram secrets here, so it can never post.
 on:
-  workflow_dispatch: {}   # manual only: each run makes up to 7 paid Nano Banana images
+  schedule:
+    - cron: "30 4 * * *"   # 04:30 UTC = 08:30 Tbilisi; GitHub often starts up to ~40 min late
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "Post id to rebuild. Empty = today's post, reused if already built."
+        default: ""
 permissions:
-  contents: read
+  contents: write
+  issues: write
+concurrency: daily-post   # never at the same time as the posting job
 jobs:
-  test:
+  preview:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
-      - run: pip install -q pillow requests google-auth
-      - name: Build post 3 (carousel, 7 images)
-        env: { HANDLE: "${{ vars.HANDLE }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", PAID_IMAGES: "${{ vars.PAID_IMAGES || 'true' }}" }
-        run: python make_media.py 3 2>&1 | tee build.log
-      - uses: actions/upload-artifact@v4
-        with: { name: test-media, path: "docs/media/3\nbuild.log" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -q pillow requests google-auth edge-tts
+      - name: Build media and check sound
+        env: { POST_ID: "${{ inputs.post_id }}", HANDLE: "${{ vars.HANDLE }}", AI_IMAGES: "1", VOICE: "${{ vars.VOICE || '0' }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", PAID_IMAGES: "${{ vars.PAID_IMAGES || 'true' }}" }
+        run: python make_media.py ${POST_ID:+"$POST_ID"}
+      - name: Save media
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add docs/media
+          if git diff --cached --quiet; then echo "nothing new"; else git commit -m "media preview" && git push; fi
+      - name: Send the preview link
+        if: github.ref_name == 'main'   # GitHub Pages only serves main
+        env: { POST_ID: "${{ inputs.post_id }}", MEDIA_BASE_URL: "${{ vars.MEDIA_BASE_URL }}", GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: python preview.py

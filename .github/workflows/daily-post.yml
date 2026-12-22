@@ -2,7 +2,11 @@ name: Daily Instagram post
 on:
   schedule:
     - cron: "0 17 * * *"   # 17:00 UTC = 21:00 Tbilisi, 18:00 Central Europe, 12:00 US East
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      repost_id:
+        description: "Post an already-posted id again (delete the old one in Instagram first). Empty = normal run."
+        default: ""
 permissions:
   contents: write
 concurrency: daily-post
@@ -17,6 +21,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - run: pip install -q pillow requests google-auth edge-tts
       - name: Build media for the next post
+        if: ${{ !inputs.repost_id }}   # a repost uses the saved, already checked media
         env: { HANDLE: "${{ vars.HANDLE }}", AI_IMAGES: "1", VOICE: "${{ vars.VOICE || '0' }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", PAID_IMAGES: "${{ vars.PAID_IMAGES || 'true' }}" }
         run: python make_media.py
       - name: Publish media to GitHub Pages
@@ -25,6 +30,7 @@ jobs:
           git add docs/media && git commit -m "media for next post" && git push || echo "nothing new"
       - name: Post to Instagram
         env:
+          REPOST_ID: ${{ inputs.repost_id }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}

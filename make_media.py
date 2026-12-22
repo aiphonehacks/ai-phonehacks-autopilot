@@ -7,10 +7,11 @@ Env:   HANDLE=@yourhandle (required)  AI_IMAGES=1  VOICE=1 (free edge-tts voice)
        GEMINI_API_KEY=... uses Nano Banana (Gemini image model, paid from Cloud credits); if it is
        missing or fails, free Pollinations is used, then a plain gradient.
 """
-import asyncio, base64, io, json, os, subprocess, sys, textwrap, urllib.parse, urllib.request
+import asyncio, base64, io, json, os, subprocess, sys, textwrap, time, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import requests
+from sound import check_sound
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs" / "media"          # docs/ is served free by GitHub Pages
@@ -173,6 +174,21 @@ async def tts(text, path):
     await edge_tts.Communicate(text, VOICE_NAME).save(str(path))
 
 
+def make_voice(text, path):
+    """AI voice for one slide. The free service sometimes drops the connection, so retry; never continue without sound."""
+    waits = [5, 15, 30, 60, 90]
+    for n in range(len(waits) + 1):
+        try:
+            asyncio.run(tts(text, path))
+            return duration_of(path)
+        except Exception as e:
+            print(f"voice attempt {n + 1} failed: {str(e)[:200]}")
+            if n == len(waits):
+                print("::error::AI voice service failed, so nothing was posted. Run the workflow again later today.")
+                raise
+            time.sleep(waits[n])
+
+
 def duration_of(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                        capture_output=True, text=True)
@@ -187,12 +203,8 @@ def build_reel(post, d):
         dur = max(2.2, 0.38 * len(s["text"].split()) + 1.0)
         if VOICE:
             v = d / f"voice_{i + 1}.mp3"
-            try:
-                asyncio.run(tts(s.get("say", s["text"]), v))
-                dur = duration_of(v) + 0.3
-                voices.append((v, dur))
-            except Exception as e:
-                print("voice failed, staying silent:", e)
+            dur = make_voice(s.get("say", s["text"]), v) + 0.3
+            voices.append((v, dur))
         frames = int(dur * 30)
         seg = d / f"seg_{i + 1}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf",
@@ -205,18 +217,19 @@ def build_reel(post, d):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(video)], check=True)
     out = d / "reel.mp4"
     music = ROOT / "music.mp3"  # optional: drop a royalty-free track here
-    if voices and len(voices) == len(segs):
+    if voices:
         vl = d / "voices.txt"
         vl.write_text("".join(f"file '{v.name}'\nduration {du}\n" for v, du in voices))
         audio = ["-f", "concat", "-safe", "0", "-i", str(vl)]
     elif music.exists():
         audio = ["-stream_loop", "-1", "-i", str(music)]
     else:
-        audio = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+        raise RuntimeError("Reel would be silent: set VOICE=1 or add music.mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), *audio, "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
     for p in segs + [lst, video]:
         p.unlink(missing_ok=True)
+    check_sound(out)
     print("reel:", out, f"{duration_of(out):.1f}s")
 
 
