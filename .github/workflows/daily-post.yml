@@ -37,4 +37,14 @@ jobs:
           POSTING_ENABLED: ${{ vars.POSTING_ENABLED || 'false' }}
         run: python post.py
       - name: Save progress
-        run: git add state.json && git commit -m "posted" && git push || echo "nothing to save"
+        if: always()   # also when a check after publishing failed, or the post would go out twice
+        run: |
+          git add state.json
+          if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
+          git commit -m "posted"
+          for n in 1 2 3 4 5; do
+            git push && exit 0
+            sleep 5; git pull --rebase || git rebase --abort || true   # main moved during the run
+          done
+          echo "::error::Posted, but state.json was not saved. Add the post id to state.json before the next run, or it posts twice."
+          exit 1

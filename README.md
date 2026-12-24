@@ -25,7 +25,8 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 
 - **Daily Instagram post** (17:00 UTC; GitHub starts it about 30 minutes late, so posts go live around
   21:30–21:40 Tbilisi): builds the next unposted post, never before its `post_on` date
-  (Tbilisi time), pushes the media, posts, checks it is live. Any failure fails the job and GitHub emails you.
+  (Tbilisi time), pushes the media, posts with Instagram's AI label
+  (`is_ai_generated`), saves the id to `state.json` right away, then checks the post is live. Any failure fails the job and GitHub emails you.
   Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
   Instagram first). It never touches the queue.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
@@ -53,11 +54,12 @@ Background order per slide:
    (posts 1–8, after the start moved to Dec 21).
 2. Nano Banana (`gemini-2.5-flash-image`, ~$0.04/image from Cloud credits), only for slides with no Drive
    image and only if `PAID_IMAGES` is not `false`.
-3. Free Pollinations, then a plain gradient. Pollinations now needs an account key (our keyless call returned
-   HTTP 402 on Dec 19), so in practice a missing Drive image means a plain gradient.
+3. Backup, free: one of Giorgi's images from an earlier day (from `02 Images` or its `used` subfolder), the same
+   for the whole post, never one kept for a coming post.
+4. A plain gradient, only if there is no earlier image or Drive can't be read.
 
 Images are built once per post (a `.built` marker) and reused on reruns. Each post's `sources.json` lists the
-Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job ignores. The robot
+Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job only reads for the backup. The robot
 account is read-only.
 
 ## Audio
@@ -71,17 +73,11 @@ Instagram's licensed music. Flow Reels with the "AI info" label are posted by ha
 
 Current queue: posts #1–16, Dec 21 to Jan 5. Claude prepares the next batch (from Jan 6) on Dec 28, after
 Giorgi's go, as a PR to merge by Dec 29 (Giorgi is away Dec 30 to Jan 5). When the queue is empty the job stays
-green and posts nothing. Future-dated posts are safe to merge early.
+green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
-## Known issues (review of Dec 24, 2026)
+## Known issues
 
-- `post.py` does not send `is_ai_generated`, so autopilot posts have no Instagram AI label, only a line in the
-  caption. Meta asks for the label on realistic AI audio, which includes our AI voice.
-- `post.py` writes `state.json` only after the "is it live" check, and the workflow ignores a failed push of that
-  file. An error at either point after publishing would make the next run post the same id again.
 - The current token lacks `instagram_manage_insights` (error #10 in the nightly log).
-- The free image fallback no longer works without a key (see Images).
-- Post #8 names the iPhone menu "Spoken Content"; on iOS 26 it is "Read & Speak".
 - `GEMINI_IMAGE_MODEL` defaults to `gemini-2.5-flash-image`, which Google may shut down from Mar 15, 2027. Not used
   while `PAID_IMAGES=false`.
 
