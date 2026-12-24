@@ -1,7 +1,7 @@
 # Instagram autopilot (@ai.phonehacks)
 
 Posts one AI-made Reel or carousel a day to Instagram at 17:00 UTC (21:00 Tbilisi), using only free services:
-GitHub Actions (runs the jobs), GitHub Pages (hosts the media from `docs/`), free AI images (Pollinations),
+GitHub Actions (runs the jobs), GitHub Pages (hosts the media from `docs/`), Giorgi's Gemini images from Drive,
 free AI voice (edge-tts) and the official Instagram API.
 
 Live since Dec 21, 2026. Claude writes the posts (`posts.json`) in batches and opens a PR; Giorgi reviews
@@ -23,13 +23,15 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 
 ## Workflows
 
-- **Daily Instagram post** (17:00 UTC): builds the next unposted post, never before its `post_on` date
+- **Daily Instagram post** (17:00 UTC; GitHub starts it about 30 minutes late, so posts go live around
+  21:30–21:40 Tbilisi): builds the next unposted post, never before its `post_on` date
   (Tbilisi time), pushes the media, posts, checks it is live. Any failure fails the job and GitHub emails you.
   Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
   Instagram first). It never touches the queue.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
-  post to `insights.csv`. Duet reads it for its daily and weekly emails.
-- **Preview media (never posts)** (`test-media.yml`, about 08:30–09:15 Tbilisi): builds today's post, checks the
+  post to `insights.csv`. Reach, saves, shares and views stay empty until the token has
+  `instagram_manage_insights` (see Known issues). Duet reads it for its daily and weekly emails.
+- **Preview media (never posts)** (`test-media.yml`, scheduled 08:30, arrives around 09:20 Tbilisi): builds today's post, checks the
   Reel's sound, saves the media and comments the link on the "Daily post preview" issue, so GitHub emails Giorgi.
   The 21:00 job posts exactly that media; if the morning build failed, it builds again. Manual run with
   `post_id` = rebuild that post. It has no Instagram access.
@@ -51,7 +53,8 @@ Background order per slide:
    (posts 1–8, after the start moved to Dec 21).
 2. Nano Banana (`gemini-2.5-flash-image`, ~$0.04/image from Cloud credits), only for slides with no Drive
    image and only if `PAID_IMAGES` is not `false`.
-3. Free Pollinations, then a plain gradient.
+3. Free Pollinations, then a plain gradient. Pollinations now needs an account key (our keyless call returned
+   HTTP 402 on Dec 19), so in practice a missing Drive image means a plain gradient.
 
 Images are built once per post (a `.built` marker) and reused on reruns. Each post's `sources.json` lists the
 Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job ignores. The robot
@@ -66,8 +69,21 @@ Instagram's licensed music. Flow Reels with the "AI info" label are posted by ha
 
 ## Queue
 
-Current queue: posts #1–16, Dec 21 to Jan 5. Claude prepares the next batch (from Jan 6) around Jan 4, after
-Giorgi's go, as a PR. Future-dated posts are safe to merge early.
+Current queue: posts #1–16, Dec 21 to Jan 5. Claude prepares the next batch (from Jan 6) on Dec 28, after
+Giorgi's go, as a PR to merge by Dec 29 (Giorgi is away Dec 30 to Jan 5). When the queue is empty the job stays
+green and posts nothing. Future-dated posts are safe to merge early.
+
+## Known issues (review of Dec 24, 2026)
+
+- `post.py` does not send `is_ai_generated`, so autopilot posts have no Instagram AI label, only a line in the
+  caption. Meta asks for the label on realistic AI audio, which includes our AI voice.
+- `post.py` writes `state.json` only after the "is it live" check, and the workflow ignores a failed push of that
+  file. An error at either point after publishing would make the next run post the same id again.
+- The current token lacks `instagram_manage_insights` (error #10 in the nightly log).
+- The free image fallback no longer works without a key (see Images).
+- Post #8 names the iPhone menu "Spoken Content"; on iOS 26 it is "Read & Speak".
+- `GEMINI_IMAGE_MODEL` defaults to `gemini-2.5-flash-image`, which Google may shut down from Mar 15, 2027. Not used
+  while `PAID_IMAGES=false`.
 
 ## Security (free for a public repo)
 
@@ -79,6 +95,6 @@ Secret scanning and push protection, Dependabot alerts and CodeQL default setup 
 1. Instagram professional (Creator) account.
 2. Public GitHub repo with these files; Pages from `main` / `docs`.
 3. Meta developer app with the Instagram API use case; system-user token with `instagram_basic`,
-   `instagram_content_publish` (plus insights). The app can stay in development mode.
+   `instagram_content_publish` and `instagram_manage_insights`. The app can stay in development mode.
 4. Add the secrets and variables above, run the daily workflow with `POSTING_ENABLED=false`, check the log,
    then set it to `true`.
