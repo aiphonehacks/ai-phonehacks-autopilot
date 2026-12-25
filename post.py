@@ -121,7 +121,7 @@ def main():
         return
     if post["type"] == "reel":
         cid = call("POST", f"{USER}/media", media_type="REELS", video_url=public_reel(f"{media}/reel.mp4", reel),
-                   caption=caption, share_to_feed="true")["id"]
+                   caption=caption, share_to_feed="true", is_ai_generated="true")["id"]
     else:
         kids = []
         for i in range(len(post["slides"])):
@@ -130,16 +130,18 @@ def main():
             kids.append(call("POST", f"{USER}/media", image_url=url, is_carousel_item="true")["id"])
         for k in kids:
             wait_container(k)
-        cid = call("POST", f"{USER}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+        cid = call("POST", f"{USER}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption,
+                   is_ai_generated="true")["id"]  # AI label: only on the carousel itself, slides reject it
     wait_container(cid)
     res = call("POST", f"{USER}/media_publish", creation_id=cid)
     print("Published media id:", res.get("id"))
-    # Check the post is really live; any error here fails the job and GitHub emails you.
-    info = call("GET", res["id"], fields="permalink,media_type,timestamp")
-    print("Live:", info.get("permalink"), info.get("media_type"), info.get("timestamp"))
+    # Record it before anything else can fail, so an error below can never make the next run post it again.
     if post["id"] not in state["posted"]:
         state["posted"].append(post["id"])
     state_path.write_text(json.dumps(state, indent=2))
+    # Check the post is really live; any error here fails the job and GitHub emails you.
+    info = call("GET", res["id"], fields="permalink,media_type,timestamp")
+    print("Live:", info.get("permalink"), info.get("media_type"), info.get("timestamp"))
 
 
 if __name__ == "__main__":

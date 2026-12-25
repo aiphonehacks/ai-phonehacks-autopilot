@@ -5,9 +5,9 @@ Env:   HANDLE=@yourhandle (required)  AI_IMAGES=1  VOICE=1 (free edge-tts voice)
        GDRIVE_SA_JSON=... (service account key) uses your own images from Drive "02 Images" first,
        named YYYY-MM-DD_sN.png for slide N of the post planned that day, or YYYY-MM-DD.png for all its slides.
        GEMINI_API_KEY=... uses Nano Banana (Gemini image model, paid from Cloud credits); if it is
-       missing or fails, free Pollinations is used, then a plain gradient.
+       missing or fails, one of your earlier Drive images is reused for free, then a plain gradient.
 """
-import asyncio, base64, io, json, os, subprocess, sys, textwrap, time, urllib.parse, urllib.request
+import asyncio, base64, io, json, os, re, subprocess, sys, textwrap, time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import requests
@@ -77,6 +77,55 @@ def drive_session():
     return _drive["s"], _drive["files"]
 
 
+def drive_download(fid, w, h):
+    r = _drive["s"].get(f"https://www.googleapis.com/drive/v3/files/{fid}", params={"alt": "media"}, timeout=120)
+    r.raise_for_status()
+    return ImageOps.fit(Image.open(io.BytesIO(r.content)).convert("RGB"), (w, h))
+
+
+def used_images():
+    """{name: id} of images in "02 Images/used" (empty if there is no such folder or it can't be read)."""
+    if "used" not in _drive:
+        _drive["used"] = {}
+        url = "https://www.googleapis.com/drive/v3/files"
+        try:
+            r = _drive["s"].get(url, timeout=60, params={"fields": "files(id)", "q": f"'{DRIVE_FOLDER}' in parents and "
+                                "trashed=false and name='used' and mimeType='application/vnd.google-apps.folder'"})
+            r.raise_for_status()
+            for folder in r.json()["files"]:
+                r = _drive["s"].get(url, timeout=60, params={
+                    "q": f"'{folder['id']}' in parents and trashed=false and mimeType contains 'image/'",
+                    "fields": "files(id,name)", "pageSize": 1000})
+                r.raise_for_status()
+                _drive["used"].update({f["name"].rsplit(".", 1)[0].lower(): f["id"] for f in r.json()["files"]})
+        except Exception as e:
+            print("::warning::02 Images/used not readable: " + str(e)[:200])
+    return _drive["used"]
+
+
+def reused_background(post, w, h):
+    """Free backup: an image from an earlier day, the same one for every slide. Never one kept for a coming post."""
+    s, files = drive_session()
+    day = post.get("image_on") or post.get("post_on") or ""
+    if not s:
+        return None
+    pool = {n: f for n, f in {**used_images(), **files}.items()
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}(_s\d+)?", n) and n[:10] < day}
+    if not pool:
+        return None
+    names = sorted(pool)
+    names = names[:-1] or names  # skip the newest, it was most likely on yesterday's post
+    name = names[post["id"] % len(names)]
+    try:
+        img = drive_download(pool[name], w, h)
+        print(f"No image for {day}: reusing {name}")
+        SOURCES.setdefault("drive_reused", []).append(name)
+        return img
+    except Exception as e:
+        print("Reused Drive image failed, using gradient:", str(e)[:200])
+        return None
+
+
 def drive_background(post, i, w, h):
     day = post.get("image_on") or post.get("post_on")  # image_on keeps old image names valid after a date shift
     s, files = drive_session()
@@ -86,11 +135,10 @@ def drive_background(post, i, w, h):
     if not fid:
         return None
     try:
-        r = s.get(f"https://www.googleapis.com/drive/v3/files/{fid}", params={"alt": "media"}, timeout=120)
-        r.raise_for_status()
+        img = drive_download(fid, w, h)
         print(f"Drive image used for slide {i + 1}")
         SOURCES.setdefault("drive", []).append(next(n for n, v in files.items() if v == fid))
-        return ImageOps.fit(Image.open(io.BytesIO(r.content)).convert("RGB"), (w, h))
+        return img
     except Exception as e:
         print("Drive image failed, falling back:", str(e)[:200])
         return None
@@ -120,28 +168,12 @@ def gemini_background(prompt, w, h):
     return None
 
 
-def ai_background(prompt, w, h, seed):
-    img = gemini_background(prompt, w, h)
-    if img is not None:
-        return img
-    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) +
-           f"?width={w}&height={h}&nologo=true&seed={seed}")
-    tmp = OUT / f"_bg_{seed}.jpg"
-    try:
-        urllib.request.urlretrieve(url, tmp)
-        img = Image.open(tmp).convert("RGB").resize((w, h))
-        tmp.unlink(missing_ok=True)
-        SOURCES["pollinations"] = SOURCES.get("pollinations", 0) + 1
-        return img
-    except Exception as e:  # network or service down: fall back to a gradient
-        print("AI image failed, using gradient:", e)
-        return None
-
-
 def slide_image(post, i, slide, w, h):
     bg = drive_background(post, i, w, h)
     if bg is None and AI_IMAGES and slide.get("image_prompt"):
-        bg = ai_background(slide["image_prompt"], w, h, post["id"] * 100 + i)
+        bg = gemini_background(slide["image_prompt"], w, h)
+    if bg is None:
+        bg = reused_background(post, w, h)
     if bg is None:
         bg = gradient(w, h, post["id"])
     else:
@@ -263,7 +295,7 @@ def main():
         have = sum(1 for i in range(len(post["slides"])) if files.get(f"{day}_s{i + 1}") or files.get(day))
         need = len(post["slides"]) - have
         print(f"::notice::Post {pid}: {have} slide images from Drive, AI images needed: {'true' if need else 'false'} ({need})"
-              + ("" if PAID_IMAGES or not need else ", paid images off, using free ones"))
+              + ("" if PAID_IMAGES or not need else ", paid images off, reusing an earlier Drive image"))
         SOURCES.clear()
         (build_reel if post["type"] == "reel" else build_carousel)(post, d)
         (d / "sources.json").write_text(json.dumps(SOURCES, indent=1) + "\n")

@@ -287,7 +287,8 @@
         "image_prompt": "iphone with sound waves glowing, purple light, no text"
       },
       {
-        "text": "Settings > Accessibility > Spoken Content",
+        "text": "Settings > Accessibility > Read & Speak\n(older iOS: Spoken Content)",
+        "say": "Open Settings, Accessibility, then Read and Speak. On older iPhones it is called Spoken Content.",
         "image_prompt": "settings gear glowing softly, minimal, no text"
       },
       {
