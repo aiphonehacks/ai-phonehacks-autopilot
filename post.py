@@ -11,6 +11,7 @@ import requests
 ROOT = Path(__file__).resolve().parent
 from sound import check_sound
 from ig import API, TOKEN, GIVEN_USER as USER, resolve_user
+from status import note
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 REPOST_ID = os.environ.get("REPOST_ID", "").strip()
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
@@ -19,6 +20,7 @@ LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 def fail(msg):
     """Exit with an error that also shows as a GitHub annotation (readable without the log)."""
     msg = str(msg).replace(TOKEN, "***") if TOKEN else str(msg)
+    note(error=msg[:300])
     print(f"::error::{msg[:900]}")
     sys.exit(1)
 
@@ -56,6 +58,18 @@ def public_reel(url, local, minutes=10):
             pass
         time.sleep(10)
     fail(f"The current Reel never became public: {url}")
+
+
+def has_ai_label(media_id):
+    """True/False as Instagram reports it, or None if it can't be read. Never fails the job: the post is already out."""
+    try:
+        r = requests.get(f"{API}/{media_id}", params={"fields": "is_ai_generated", "access_token": TOKEN}, timeout=60)
+        label = r.json().get("is_ai_generated") if r.ok else None
+    except Exception:
+        label = None
+    if label is not True:
+        print("::warning::AI label " + ("is missing, turn it on in the Instagram app" if label is False else "could not be checked"))
+    return label
 
 
 def wait_container(cid):
@@ -100,10 +114,11 @@ def main():
         post = next_post(posts, state)
     if not post:
         return
+    note(post_id=post["id"], title=post["title"])
     global USER
     if LIVE and TOKEN:
-        USER, note = resolve_user()
-        print(f"::notice::{note}")
+        USER, found = resolve_user()
+        print(f"::notice::{found}")
     if LIVE and not (USER and TOKEN and BASE):
         missing = [n for n, v in (("IG_USER_ID", USER), ("IG_ACCESS_TOKEN", TOKEN), ("MEDIA_BASE_URL", BASE)) if not v]
         fail("Missing settings (names only): " + ", ".join(missing))
@@ -135,6 +150,7 @@ def main():
     wait_container(cid)
     res = call("POST", f"{USER}/media_publish", creation_id=cid)
     print("Published media id:", res.get("id"))
+    note(published=True)
     # Record it before anything else can fail, so an error below can never make the next run post it again.
     if post["id"] not in state["posted"]:
         state["posted"].append(post["id"])
@@ -142,6 +158,7 @@ def main():
     # Check the post is really live; any error here fails the job and GitHub emails you.
     info = call("GET", res["id"], fields="permalink,media_type,timestamp")
     print("Live:", info.get("permalink"), info.get("media_type"), info.get("timestamp"))
+    note(link=info.get("permalink"), ai_label=has_ai_label(res["id"]))
 
 
 if __name__ == "__main__":

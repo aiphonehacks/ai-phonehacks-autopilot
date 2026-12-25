@@ -18,7 +18,8 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 | `sound.py` | Sound check: a silent Reel is never built or posted. |
 | `post.py`, `ig.py` | Publishes via the Instagram API and checks the post is live. |
 | `preview.py` | Comments the morning preview link on the "Daily post preview" issue. |
-| `insights.py` | Nightly stats into `insights.csv`. |
+| `status.py` | Writes `status.json` after every daily run: posted or failed, link, AI label, error, posts left. |
+| `insights.py` | Nightly stats into `insights.csv` (latest) and `insights_history.csv` (one row per post and night). |
 | `docs/media/` | Media served by GitHub Pages; Instagram downloads it from there. Written by the job. |
 
 ## Workflows
@@ -26,11 +27,15 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 - **Daily Instagram post** (17:00 UTC; GitHub starts it about 30 minutes late, so posts go live around
   21:30–21:40 Tbilisi): builds the next unposted post, never before its `post_on` date
   (Tbilisi time), pushes the media, posts with Instagram's AI label
-  (`is_ai_generated`), saves the id to `state.json` right away, then checks the post is live. Any failure fails the job and GitHub emails you.
+  (`is_ai_generated`), saves the id to `state.json` right away, then checks the post is live and has the AI label.
+  The result of the last 14 runs is saved in `status.json`, also after a failure, so Duet and Claude can read it
+  without the Actions page: https://raw.githubusercontent.com/aiphonehacks/ai-phonehacks-autopilot/main/status.json (link works after the first run).
+  Any failure fails the job and GitHub emails you.
   Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
   Instagram first). It never touches the queue.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
-  post to `insights.csv`. Reach, saves, shares and views stay empty until the token has
+  post to `insights.csv`, with `manual` as post_id for Reels Giorgi posts by hand. `insights_history.csv` keeps every
+  night's numbers with the post's age in days, so posts are compared at the same age. Reach, saves, shares and views stay empty until the token has
   `instagram_manage_insights` (see Known issues). Duet reads it for its daily and weekly emails.
 - **Preview media (never posts)** (`test-media.yml`, scheduled 08:30, arrives around 09:20 Tbilisi): builds today's post, checks the
   Reel's sound, saves the media and comments the link on the "Daily post preview" issue, so GitHub emails Giorgi.
@@ -52,7 +57,7 @@ Background order per slide:
 1. Giorgi's image in Drive "Ai Phonehacks > 02 Images": `YYYY-MM-DD.png` (all slides of the post planned that
    day) or `YYYY-MM-DD_s2.png` (slide 2 only). Keep one file per date. `image_on` overrides the date
    (posts 1–8, after the start moved to Dec 21).
-2. Nano Banana (`gemini-2.5-flash-image`, ~$0.04/image from Cloud credits), only for slides with no Drive
+2. Nano Banana (`gemini-3.1-flash-lite-image`, ~$0.034/image from Cloud credits), only for slides with no Drive
    image and only if `PAID_IMAGES` is not `false`.
 3. Backup, free: one of Giorgi's images from an earlier day (from `02 Images` or its `used` subfolder), the same
    for the whole post, never one kept for a coming post.
@@ -78,8 +83,9 @@ green and posts nothing; the morning comment warns once 7 or fewer posts are lef
 ## Known issues
 
 - The current token lacks `instagram_manage_insights` (error #10 in the nightly log).
-- `GEMINI_IMAGE_MODEL` defaults to `gemini-2.5-flash-image`, which Google may shut down from Mar 15, 2027. Not used
-  while `PAID_IMAGES=false`.
+- `GEMINI_IMAGE_MODEL` defaults to `gemini-3.1-flash-lite-image`, Google's replacement for `gemini-2.5-flash-image`
+  (shutdown listed for Mar 15, 2027). It has not been called yet, because `PAID_IMAGES=false`: check one test image
+  before turning paid images on.
 
 ## Security (free for a public repo)
 

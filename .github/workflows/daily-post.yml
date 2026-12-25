@@ -48,3 +48,16 @@ jobs:
           done
           echo "::error::Posted, but state.json was not saved. Add the post id to state.json before the next run, or it posts twice."
           exit 1
+      - name: Save the run result for Duet and Claude (status.json)
+        if: always()
+        continue-on-error: true   # only a report: it must never fail a good post
+        env: { JOB_STATUS: "${{ job.status }}", RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          python status.py
+          git add status.json && git commit -m "run status"
+          for n in 1 2 3; do
+            git push && exit 0
+            sleep 5; git pull --rebase || git rebase --abort || true
+          done
+          echo "::warning::status.json was not saved"

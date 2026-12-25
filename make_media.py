@@ -22,7 +22,7 @@ _drive = {}
 PAID_IMAGES = os.environ.get("PAID_IMAGES", "true").strip().lower() != "false"  # repo variable switch
 SOURCES = {}  # what each slide's background came from, saved as sources.json
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")  # cheapest Nano Banana model
+GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")  # Google's replacement for gemini-2.5-flash-image
 AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
 VOICE = os.environ.get("VOICE", "0") == "1"
 VOICE_NAME = os.environ.get("VOICE_NAME", "en-US-AndrewNeural")
