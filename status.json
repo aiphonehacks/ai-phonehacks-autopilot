@@ -1,0 +1,15 @@
+{
+ "posts_left": 10,
+ "last_planned_post": "2027-01-05",
+ "runs": [
+  {
+   "time_tbilisi": "2026-12-26 21:24",
+   "result": "posted",
+   "post_id": 6,
+   "title": "Free AI tools for students",
+   "link": "https://www.instagram.com/p/Dha4ehqnvej/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/51982017790"
+  }
+ ]
+}
