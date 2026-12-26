@@ -2,14 +2,16 @@
 
 Uses the same IG_USER_ID / IG_ACCESS_TOKEN as post.py. Likes and comments always work;
 reach, saves, shares and views need the token's instagram_business_manage_insights permission,
-and are left empty if it is missing. Claude reads insights.csv to plan the next week.
+and are left empty if it is missing. post_id is "manual" for posts Giorgi made by hand.
+insights_history.csv keeps one row per post and night. Claude and Duet read both files.
 """
-import csv, json, os, sys
+import csv, datetime, json, os, sys
 from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
 from ig import API, TOKEN, resolve_user
+HISTORY = ROOT / "insights_history.csv"
 METRICS = ["reach", "saved", "shares", "views", "total_interactions"]
 
 
@@ -34,6 +36,21 @@ def insights(mid):
     return {}
 
 
+def save_history(rows, today):
+    """Add today's numbers per post, so posts can be compared at the same age (a new post always has fewer)."""
+    cols = ["stats_date", "age_days", "post_id", "type", "likes", "comments", *METRICS, "permalink"]
+    old = []
+    if HISTORY.exists():
+        with open(HISTORY, newline="") as f:
+            old = [r for r in csv.DictReader(f) if r["stats_date"] != today.isoformat()]  # a rerun replaces its day
+    new = [{**r, "stats_date": today.isoformat(), "age_days": (today - datetime.date.fromisoformat(r["date"])).days}
+           for r in rows]
+    with open(HISTORY, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(old + new)
+
+
 def main():
     if not TOKEN:
         fail("IG_ACCESS_TOKEN missing")
@@ -51,7 +68,7 @@ def main():
              f"non-letter/digit chars {odd}")
     for m in d.get("data", []):
         cap = (m.get("caption") or "").split("\n")[0]
-        pid = next((p["id"] for p in posts.values() if p["caption"].strip().split("\n")[0] == cap), "")
+        pid = next((p["id"] for p in posts.values() if p["caption"].strip().split("\n")[0] == cap), "manual")
         rows.append({"date": m["timestamp"][:10], "post_id": pid, "type": m.get("media_type", ""),
                      "likes": m.get("like_count", ""), "comments": m.get("comments_count", ""),
                      **{k: "" for k in METRICS}, **insights(m["id"]),
@@ -60,7 +77,9 @@ def main():
     with open(ROOT / "insights.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
-        w.writerows(sorted(rows, key=lambda r: r["date"]))
+        rows.sort(key=lambda r: r["date"])
+        w.writerows(rows)
+    save_history(rows, datetime.datetime.now(datetime.timezone.utc).date())
     print(f"saved {len(rows)} posts to insights.csv")
 
 
