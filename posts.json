@@ -406,7 +406,7 @@
         "image_prompt": "two glowing chat bubbles on a dark desk, blue and purple light, no text"
       },
       {
-        "text": "Midjourney? Try free Ideogram or Bing Image Creator",
+        "text": "Midjourney? Try free Gemini or ChatGPT images",
         "image_prompt": "paint brush made of light over a canvas, cinematic, no text"
       },
       {
@@ -614,6 +614,427 @@
       "students",
       "chatgpt",
       "ai"
+    ]
+  },
+  {
+    "id": 17,
+    "type": "reel",
+    "title": "iPhone alarm: set its own volume",
+    "post_on": "2027-01-06",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Your iPhone alarm can finally have its own volume",
+        "image_prompt": "smartphone on a bedside table at dawn, soft orange light, no text"
+      },
+      {
+        "text": "You need iOS 27. Check for it in Settings > General > Software Update",
+        "say": "You need iOS 27. Check for it in Settings, General, Software Update.",
+        "image_prompt": "phone charging on a dark nightstand, soft light, no text"
+      },
+      {
+        "text": "Settings > Sounds & Haptics",
+        "say": "Open Settings, then Sounds and Haptics.",
+        "image_prompt": "settings gears floating in warm light, no text"
+      },
+      {
+        "text": "Turn off Match Ringtone Volume, then set the alarm slider",
+        "image_prompt": "glowing volume slider, minimal, dark background, no text"
+      },
+      {
+        "text": "Quiet calls, loud alarm. Save this for tonight",
+        "image_prompt": "calm bedroom at night, moonlight, no text"
+      }
+    ],
+    "caption": "Before iOS 27, one slider set both your ringtone and your alarm. Have you ever slept through a quiet alarm? Tell me below.",
+    "hashtags": [
+      "iphonetricks",
+      "iphonetips",
+      "ios27",
+      "phonetricks",
+      "techtips"
+    ]
+  },
+  {
+    "id": 18,
+    "type": "reel",
+    "title": "Gemini Live keeps working after you hang up",
+    "post_on": "2027-01-07",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "This free AI keeps working after you hang up",
+        "image_prompt": "phone on a dark desk with soft sound waves of light, no text"
+      },
+      {
+        "text": "Open the Gemini app and tap Live",
+        "image_prompt": "glowing microphone, blue light, minimal, no text"
+      },
+      {
+        "text": "Say: \"Compare 3 cheap weekend trips and put them in a Google Doc\"",
+        "image_prompt": "travel map and a phone on a table, warm light, no text"
+      },
+      {
+        "text": "Hang up. It sends you a notification when it's done",
+        "image_prompt": "phone lighting up on a table in the dark, no text"
+      },
+      {
+        "text": "Free on Android and iPhone, 18+. Not in the EU, UK or Switzerland yet",
+        "say": "It's free on Android and iPhone, for adults. It's not in the EU, the UK or Switzerland yet.",
+        "image_prompt": "globe made of light, dark background, no text"
+      },
+      {
+        "text": "Follow for a free AI trick every day",
+        "image_prompt": "neon light trail, purple, minimal, no text"
+      }
+    ],
+    "caption": "New in Gemini Live since December: it finishes the task after you end the call. Always check the result before you book anything. What would you ask it to do first?",
+    "hashtags": [
+      "gemini",
+      "geminilive",
+      "aitools",
+      "freeaitools",
+      "ai"
+    ]
+  },
+  {
+    "id": 19,
+    "type": "carousel",
+    "title": "4 free AI tools to try first",
+    "post_on": "2027-01-08",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "New to AI? Try these 4 free tools first",
+        "image_prompt": "four glowing cubes on a dark desk, purple light, no text"
+      },
+      {
+        "text": "1. ChatGPT\nFor everyday questions\nTry: \"Plan my week around these 3 tasks\"",
+        "image_prompt": "chat bubbles glowing on a dark background, no text"
+      },
+      {
+        "text": "2. Gemini\nFor your photos\nTry: \"Remove the people in the background\"",
+        "image_prompt": "photo prints on a dark table, soft light, no text"
+      },
+      {
+        "text": "3. Claude\nFor writing\nTry: \"Make this message shorter and friendlier\"",
+        "image_prompt": "pen and paper in warm lamp light, no text"
+      },
+      {
+        "text": "4. Canva\nFor invites and posters\nPick a free template, change the words",
+        "image_prompt": "colorful paper shapes on a dark desk, no text"
+      },
+      {
+        "text": "Start with one. Use it for a week, then try the next",
+        "image_prompt": "stepping stones of light in the dark, no text"
+      },
+      {
+        "text": "Save this, and send it to someone who hasn't tried AI yet",
+        "image_prompt": "paper plane made of light, purple, no text"
+      }
+    ],
+    "caption": "All 4 have a free plan. It has limits, but it's enough to start. Which one will you try first: 1, 2, 3 or 4?",
+    "hashtags": [
+      "aitools",
+      "freeaitools",
+      "aiforbeginners",
+      "chatgpt",
+      "techtips"
+    ]
+  },
+  {
+    "id": 20,
+    "type": "reel",
+    "title": "Android: see notifications you swiped away",
+    "post_on": "2027-01-09",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Never lose a swiped notification again",
+        "image_prompt": "android phone on a dark desk, soft green light, no text"
+      },
+      {
+        "text": "Android: Settings > Notifications > Notification history",
+        "say": "On Android, open Settings, Notifications, then Notification history.",
+        "image_prompt": "glowing bell shape, dark background, no text"
+      },
+      {
+        "text": "On some Samsung phones it's under Advanced settings",
+        "image_prompt": "settings gears in teal light, no text"
+      },
+      {
+        "text": "Turn it on now. It only saves from that moment",
+        "image_prompt": "toggle switch glowing green, minimal, no text"
+      },
+      {
+        "text": "It shows the last 24 hours, even the ones you dismissed",
+        "image_prompt": "clock glowing in the dark, minimal, no text"
+      },
+      {
+        "text": "Send this to an Android user who swipes too fast",
+        "image_prompt": "paper plane made of light, green, no text"
+      }
+    ],
+    "caption": "Turn this on before you need it, because it can't bring back older notifications. Was it already on for you? Yes or no?",
+    "hashtags": [
+      "androidtips",
+      "androidtricks",
+      "samsungtips",
+      "phonetricks",
+      "techtips"
+    ]
+  },
+  {
+    "id": 21,
+    "type": "reel",
+    "title": "Turn your fridge photo into dinner",
+    "post_on": "2027-01-10",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Nothing to cook? Take a photo of your fridge",
+        "image_prompt": "open fridge glowing in a dark kitchen, no text"
+      },
+      {
+        "text": "Send it to ChatGPT, Gemini or Claude",
+        "image_prompt": "phone in a hand in a dark kitchen, warm light, no text"
+      },
+      {
+        "text": "\"Give me 3 dinners from this, under 20 minutes\"",
+        "image_prompt": "vegetables on a dark counter, warm light, no text"
+      },
+      {
+        "text": "Then: \"List only what I still need to buy\"",
+        "image_prompt": "paper shopping bag in soft light, no text"
+      },
+      {
+        "text": "AI can guess wrong, so check dates and allergies yourself",
+        "image_prompt": "magnifying glass on a kitchen table, no text"
+      },
+      {
+        "text": "Save this for tonight",
+        "image_prompt": "cozy dinner table, candle light, no text"
+      }
+    ],
+    "caption": "Less food in the bin and no more \"what's for dinner?\". What's always in your fridge?",
+    "hashtags": [
+      "aitips",
+      "aiprompts",
+      "mealideas",
+      "lifehacks",
+      "chatgpt"
+    ]
+  },
+  {
+    "id": 22,
+    "type": "reel",
+    "title": "Is this message a scam? Ask AI",
+    "post_on": "2027-01-11",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Got a strange message? Don't tap the link",
+        "image_prompt": "phone glowing red in a dark room, no text"
+      },
+      {
+        "text": "Take a screenshot. Hide your personal details",
+        "image_prompt": "phone and a sticky note on a dark desk, no text"
+      },
+      {
+        "text": "Ask any AI: \"List the scam warning signs in this message\"",
+        "image_prompt": "magnifying glass over soft light, no text"
+      },
+      {
+        "text": "Watch for: hurry, a strange link, a request for money or a code",
+        "image_prompt": "warning light glowing orange in the dark, no text"
+      },
+      {
+        "text": "AI can be wrong. Call the company on a number you already know",
+        "image_prompt": "old telephone in blue light, no text"
+      },
+      {
+        "text": "Send this to your parents",
+        "image_prompt": "paper plane made of light, blue, no text"
+      }
+    ],
+    "caption": "One rule: never use the link or the phone number inside the message. What's the strangest scam text you've received?",
+    "hashtags": [
+      "scamalert",
+      "onlinesafety",
+      "aitips",
+      "phonetips",
+      "techtips"
+    ]
+  },
+  {
+    "id": 23,
+    "type": "carousel",
+    "title": "Edit one thing in a photo with Gemini",
+    "post_on": "2027-01-12",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Change one thing in your photo and keep the rest",
+        "image_prompt": "camera on a dark table, orange light, no text"
+      },
+      {
+        "text": "1. Open the Gemini app and add your photo",
+        "image_prompt": "phone and photo prints on a dark desk, no text"
+      },
+      {
+        "text": "2. Say what to change: \"Make the sofa dark green\"",
+        "image_prompt": "sofa in a dark living room, soft light, no text"
+      },
+      {
+        "text": "3. Add: \"Keep everything else exactly the same\"",
+        "image_prompt": "picture frame in soft light, no text"
+      },
+      {
+        "text": "4. Not right? Fix one thing at a time",
+        "image_prompt": "paint brushes on a dark table, no text"
+      },
+      {
+        "text": "Free with limits, 18+. Use your own photos, and say when a photo is edited",
+        "image_prompt": "camera lens glowing softly, no text"
+      },
+      {
+        "text": "Save this for your next photo",
+        "image_prompt": "neon light trail, orange, minimal, no text"
+      }
+    ],
+    "caption": "Google's new image model, Nano Banana 3, is made for this: it changes one part and leaves the rest alone. What would you change in your last photo?",
+    "hashtags": [
+      "gemini",
+      "nanobanana",
+      "aiphotoediting",
+      "freeaitools",
+      "aitools"
+    ]
+  },
+  {
+    "id": 24,
+    "type": "reel",
+    "title": "iPhone: lock or hide any app",
+    "post_on": "2027-01-13",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Handing someone your phone? Lock your apps first",
+        "image_prompt": "smartphone with a padlock of light, dark background, no text"
+      },
+      {
+        "text": "Hold your finger on the app, then tap Require Face ID",
+        "image_prompt": "finger touching a phone, close-up, soft light, no text"
+      },
+      {
+        "text": "Now it opens only with your face",
+        "image_prompt": "soft scanning light in the dark, no text"
+      },
+      {
+        "text": "Want it gone? Tap Hide. It moves to the Hidden folder in App Library",
+        "image_prompt": "folder glowing in a dark room, no text"
+      },
+      {
+        "text": "Hiding works for apps you downloaded, on iOS 18 or newer",
+        "say": "Hiding works for apps you downloaded, on iOS 18 or newer.",
+        "image_prompt": "row of plain phones on a dark shelf, no text"
+      },
+      {
+        "text": "Follow for one phone trick a day",
+        "image_prompt": "neon light trail, blue, minimal, no text"
+      }
+    ],
+    "caption": "Works with Face ID, Touch ID or your passcode. Which app would you lock first?",
+    "hashtags": [
+      "iphonetricks",
+      "iphonetips",
+      "privacytips",
+      "phonetricks",
+      "techtips"
+    ]
+  },
+  {
+    "id": 25,
+    "type": "reel",
+    "title": "Free video maker inside Google Photos",
+    "post_on": "2027-01-14",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Your holiday photos can become a video in 2 minutes",
+        "image_prompt": "photo prints and a phone on a dark table, gold light, no text"
+      },
+      {
+        "text": "Open Google Photos. Tap Create, then Video maker",
+        "image_prompt": "phone glowing on a dark desk, no text"
+      },
+      {
+        "text": "Pick a template. The music and text are already in it",
+        "image_prompt": "film reel in soft gold light, no text"
+      },
+      {
+        "text": "Choose your photos, or tap Help me select",
+        "image_prompt": "hands holding photo prints, warm light, no text"
+      },
+      {
+        "text": "Change the clips or the music, then tap Save",
+        "image_prompt": "headphones on a dark table, gold light, no text"
+      },
+      {
+        "text": "Save this and try it with your last trip",
+        "image_prompt": "suitcase in warm evening light, no text"
+      }
+    ],
+    "caption": "It's free, and it's on Android and iPhone. The steps look a little different on iPhone. Which trip would you start with?",
+    "hashtags": [
+      "googlephotos",
+      "phonetricks",
+      "videoediting",
+      "androidtips",
+      "techtips"
+    ]
+  },
+  {
+    "id": 26,
+    "type": "reel",
+    "title": "Share your Wi-Fi without the password",
+    "post_on": "2027-01-15",
+    "needs": "none",
+    "slides": [
+      {
+        "text": "Stop reading your Wi-Fi password out loud",
+        "image_prompt": "home router glowing in a dark living room, no text"
+      },
+      {
+        "text": "iPhone: Passwords > Wi-Fi > your network",
+        "say": "On iPhone, open the Passwords app, tap Wi-Fi, then pick your network.",
+        "image_prompt": "phone on a sofa, soft teal light, no text"
+      },
+      {
+        "text": "Tap Show Network QR Code",
+        "image_prompt": "square pattern of soft light, abstract, no text"
+      },
+      {
+        "text": "Android: Settings > Wi-Fi > your network > Share",
+        "say": "On Android, open Settings, Wi-Fi, your network, then tap Share.",
+        "image_prompt": "android phone on a table, green light, no text"
+      },
+      {
+        "text": "Your guest points the camera at it and they're online",
+        "image_prompt": "friends with phones in a cozy room, no faces, no text"
+      },
+      {
+        "text": "Save this before your next guests arrive",
+        "image_prompt": "front door with warm light, no text"
+      }
+    ],
+    "caption": "iPhone needs iOS 18 or newer. On some Android phones, Wi-Fi is under Network & internet or Connections. Who always asks you for the password?",
+    "hashtags": [
+      "wifi",
+      "phonetricks",
+      "iphonetricks",
+      "androidtips",
+      "lifehacks"
     ]
   }
 ]
