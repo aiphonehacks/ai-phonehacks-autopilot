@@ -787,42 +787,42 @@
   {
     "id": 21,
     "type": "reel",
-    "title": "Turn your fridge photo into dinner",
+    "title": "Your phone is a free document scanner",
     "post_on": "2027-01-10",
     "needs": "none",
     "slides": [
       {
-        "text": "Nothing to cook? Take a photo of your fridge",
-        "image_prompt": "open fridge glowing in a dark kitchen, no text"
+        "text": "You don't need a scanner. Your phone has one",
+        "image_prompt": "paper sheets and a phone on a dark desk, warm light, no text"
       },
       {
-        "text": "Send it to ChatGPT, Gemini or Claude",
-        "image_prompt": "phone in a hand in a dark kitchen, warm light, no text"
+        "text": "iPhone: open Notes and start a new note",
+        "image_prompt": "phone on a dark desk, soft yellow light, no text"
       },
       {
-        "text": "\"Give me 3 dinners from this, under 20 minutes\"",
-        "image_prompt": "vegetables on a dark counter, warm light, no text"
+        "text": "Tap the paperclip, then Scan Documents",
+        "image_prompt": "paperclip glowing on a dark table, no text"
       },
       {
-        "text": "Then: \"List only what I still need to buy\"",
-        "image_prompt": "paper shopping bag in soft light, no text"
+        "text": "Android: open Google Drive and tap the camera button",
+        "image_prompt": "phone above a blank sheet of paper, warm light, no text"
       },
       {
-        "text": "AI can guess wrong, so check dates and allergies yourself",
-        "image_prompt": "magnifying glass on a kitchen table, no text"
+        "text": "Take the photo, choose PDF and tap Save",
+        "image_prompt": "neat stack of blank paper in soft light, no text"
       },
       {
-        "text": "Save this for tonight",
-        "image_prompt": "cozy dinner table, candle light, no text"
+        "text": "Save this for the next form you have to send",
+        "image_prompt": "envelope in warm lamp light, no text"
       }
     ],
-    "caption": "Less food in the bin and no more \"what's for dinner?\". What's always in your fridge?",
+    "caption": "No extra app needed on iPhone, and on Android it's in the free Google Drive app. It crops the page for you. What was the last thing you had to scan?",
     "hashtags": [
-      "aitips",
-      "aiprompts",
-      "mealideas",
-      "lifehacks",
-      "chatgpt"
+      "phonetricks",
+      "iphonetricks",
+      "androidtips",
+      "techtips",
+      "lifehacks"
     ]
   },
   {
@@ -868,7 +868,7 @@
   },
   {
     "id": 23,
-    "type": "carousel",
+    "type": "reel",
     "title": "Edit one thing in a photo with Gemini",
     "post_on": "2027-01-12",
     "needs": "none",
@@ -895,6 +895,7 @@
       },
       {
         "text": "Free with limits, 18+. Use your own photos, and say when a photo is edited",
+        "say": "It's free with limits, for adults. Use your own photos, and say when a photo is edited.",
         "image_prompt": "camera lens glowing softly, no text"
       },
       {
