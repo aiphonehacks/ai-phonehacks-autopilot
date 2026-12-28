@@ -1,0 +1,10 @@
+file 'voice_1.mp3'
+duration 2.988
+file 'voice_2.mp3'
+duration 6.9479999999999995
+file 'voice_3.mp3'
+duration 2.172
+file 'voice_4.mp3'
+duration 3.516
+file 'voice_5.mp3'
+duration 3.7319999999999998
