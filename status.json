@@ -1,7 +1,16 @@
 {
- "posts_left": 9,
+ "posts_left": 8,
  "last_planned_post": "2027-01-05",
  "runs": [
+  {
+   "time_tbilisi": "2026-12-28 21:39",
+   "result": "posted",
+   "post_id": 8,
+   "title": "Your iPhone can read to you",
+   "link": "https://www.instagram.com/reel/DhgDsY6tOot/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/52349396521"
+  },
   {
    "time_tbilisi": "2026-12-27 21:24",
    "result": "posted",
