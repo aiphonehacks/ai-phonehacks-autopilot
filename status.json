@@ -1,7 +1,16 @@
 {
- "posts_left": 8,
- "last_planned_post": "2027-01-05",
+ "posts_left": 17,
+ "last_planned_post": "2027-01-15",
  "runs": [
+  {
+   "time_tbilisi": "2026-12-29 21:37",
+   "result": "posted",
+   "post_id": 9,
+   "title": "Make AI explain anything",
+   "link": "https://www.instagram.com/reel/DhioU99g9II/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/52576487925"
+  },
   {
    "time_tbilisi": "2026-12-28 21:39",
    "result": "posted",
