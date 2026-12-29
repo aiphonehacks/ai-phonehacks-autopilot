@@ -72,7 +72,8 @@ Reels zoom in slowly from the centre, so the page name and slide number at the b
 ## Audio
 
 AI voice (`VOICE=1`) or a royalty-free `music.mp3` in the repo root; a Reel needs one of them. The free voice
-service sometimes drops the connection, so each slide is tried 6 times. If it still fails, or the Reel is quieter
+service sometimes drops the connection, so each slide is tried 4 times, and if that fails the whole Reel is voiced
+again with the next of 4 voices (`VOICE_NAMES`; `sources.json` says which one was used). If all fail, or the Reel is quieter
 than -50 dB, the job fails and nothing is posted: run the workflow again later that day. The API cannot add
 Instagram's licensed music. Flow Reels with the "AI info" label are posted by hand, not by this job.
 

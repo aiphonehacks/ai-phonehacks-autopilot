@@ -25,7 +25,10 @@ GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")  # Google's replacement for gemini-2.5-flash-image
 AI_IMAGES = os.environ.get("AI_IMAGES", "1") == "1"
 VOICE = os.environ.get("VOICE", "0") == "1"
-VOICE_NAME = os.environ.get("VOICE_NAME", "en-US-AndrewNeural")
+# Tried in this order; each one voices the whole Reel, so the voice never changes halfway.
+# The outages are often one overloaded voice, and AndrewMultilingual is the same speaker on another model.
+VOICE_NAMES = [os.environ.get("VOICE_NAME", "en-US-AndrewNeural"), "en-US-AndrewMultilingualNeural",
+               "en-US-BrianMultilingualNeural", "en-US-GuyNeural"]
 FONT_BOLD = next((p for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
                               "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"] if Path(p).exists()), None)
 PALETTES = [((20, 24, 82), (128, 40, 180)), ((10, 60, 90), (20, 160, 140)), ((60, 10, 40), (220, 80, 60)),
@@ -201,24 +204,40 @@ def slide_image(post, i, slide, w, h):
     return img
 
 
-async def tts(text, path):
+async def tts(text, path, voice):
     import edge_tts
-    await edge_tts.Communicate(text, VOICE_NAME).save(str(path))
+    await edge_tts.Communicate(text, voice).save(str(path))
 
 
-def make_voice(text, path):
-    """AI voice for one slide. The free service sometimes drops the connection, so retry; never continue without sound."""
-    waits = [5, 15, 30, 60, 90]
+def make_voice(text, path, voice):
+    """AI voice for one slide. The free service sometimes drops the connection, so retry."""
+    waits = [5, 15, 30]
     for n in range(len(waits) + 1):
         try:
-            asyncio.run(tts(text, path))
+            asyncio.run(tts(text, path, voice))
             return duration_of(path)
         except Exception as e:
-            print(f"voice attempt {n + 1} failed: {str(e)[:200]}")
+            print(f"{voice} attempt {n + 1} failed: {str(e)[:200]}")
             if n == len(waits):
-                print("::error::AI voice service failed, so nothing was posted. Run the workflow again later today.")
                 raise
             time.sleep(waits[n])
+
+
+def make_voices(post, d):
+    """[(file, seconds)] for every slide, all in one voice. Never continues without sound."""
+    for voice in VOICE_NAMES:
+        try:
+            made = []
+            for i, s in enumerate(post["slides"]):
+                path = d / f"voice_{i + 1}.mp3"
+                made.append((path, make_voice(s.get("say", s["text"]), path, voice) + 0.3))
+            print(f"::notice::Voice used: {voice}")
+            SOURCES["voice"] = voice
+            return made
+        except Exception:
+            print(f"::warning::{voice} is not working, trying the next voice")
+    print("::error::AI voice service failed with every voice, so nothing was posted. Run the workflow again later today.")
+    raise RuntimeError("AI voice service failed with every voice")
 
 
 def duration_of(path):
@@ -228,15 +247,13 @@ def duration_of(path):
 
 
 def build_reel(post, d):
-    segs, voices = [], []
+    segs, voices = [], make_voices(post, d) if VOICE else []
     for i, s in enumerate(post["slides"]):
         img = d / f"slide_{i + 1}.jpg"
         slide_image(post, i, s, 1080, 1920).save(img, quality=92)
         dur = max(2.2, 0.38 * len(s["text"].split()) + 1.0)
         if VOICE:
-            v = d / f"voice_{i + 1}.mp3"
-            dur = make_voice(s.get("say", s["text"]), v) + 0.3
-            voices.append((v, dur))
+            dur = voices[i][1]
         frames = int(dur * 30)
         seg = d / f"seg_{i + 1}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf",
