@@ -35,8 +35,8 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
   Instagram first). It never touches the queue.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
   post to `insights.csv`, with `manual` as post_id for Reels Giorgi posts by hand. `insights_history.csv` keeps every
-  night's numbers with the post's age in days, so posts are compared at the same age. Reach, saves, shares and views stay empty until the token has
-  `instagram_manage_insights` (see Known issues). Duet reads it for its daily and weekly emails.
+  night's numbers with the post's age in days, so posts are compared at the same age. Reach, saves, shares and views need
+  `instagram_manage_insights` on the token (there since Dec 26); without it they stay empty. Duet reads it for its daily and weekly emails.
 - **Preview media (never posts)** (`test-media.yml`, scheduled 08:30, arrives around 09:20 Tbilisi): builds today's post, checks the
   Reel's sound, saves the media and comments the link on the "Daily post preview" issue, so GitHub emails Giorgi.
   The 21:00 job posts exactly that media; if the morning build failed, it builds again. Manual run with
@@ -76,13 +76,12 @@ Instagram's licensed music. Flow Reels with the "AI info" label are posted by ha
 
 ## Queue
 
-Current queue: posts #1–16, Dec 21 to Jan 5. Claude prepares the next batch (from Jan 6) on Dec 28, after
-Giorgi's go, as a PR to merge by Dec 29 (Giorgi is away Dec 30 to Jan 5). When the queue is empty the job stays
+Current queue: posts #1–26, Dec 21 to Jan 15. The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
+go. When the queue is empty the job stays
 green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
 ## Known issues
 
-- The current token lacks `instagram_manage_insights` (error #10 in the nightly log).
 - `GEMINI_IMAGE_MODEL` defaults to `gemini-3.1-flash-lite-image`, Google's replacement for `gemini-2.5-flash-image`
   (shutdown listed for Mar 15, 2027). It has not been called yet, because `PAID_IMAGES=false`: check one test image
   before turning paid images on.
