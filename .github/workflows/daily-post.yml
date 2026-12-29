@@ -2,8 +2,12 @@ name: Daily Instagram post
 on:
   schedule:
     - cron: "0 17 * * *"   # 17:00 UTC = 21:00 Tbilisi, 18:00 Central Europe, 12:00 US East
+    - cron: "45 8 * * *"    # 08:45 UTC = 12:45 Tbilisi, starts late: extra Reels with "at": "13:00", most days none
   workflow_dispatch:
     inputs:
+      slot:
+        description: "13:00 = post the extra Reel that is due (see README). Empty = the daily post."
+        default: ""
       repost_id:
         description: "Post an already-posted id again (delete the old one in Instagram first). Empty = normal run."
         default: ""
@@ -13,6 +17,8 @@ concurrency: daily-post
 jobs:
   post:
     runs-on: ubuntu-latest
+    env:
+      SLOT: ${{ github.event.schedule == '45 8 * * *' && '13:00' || inputs.slot }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }   # always latest state.json, so a queued second run never re-posts
@@ -21,7 +27,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - run: pip install -q pillow requests google-auth edge-tts
       - name: Build media for the next post
-        if: ${{ !inputs.repost_id }}   # a repost uses the saved, already checked media
+        if: ${{ !inputs.repost_id && !env.SLOT }}   # a repost or an extra Reel uses the saved, already checked media
         env: { HANDLE: "${{ vars.HANDLE }}", AI_IMAGES: "1", VOICE: "${{ vars.VOICE || '0' }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GDRIVE_SA_JSON: "${{ secrets.GDRIVE_SA_JSON }}", PAID_IMAGES: "${{ vars.PAID_IMAGES || 'true' }}" }
         run: python make_media.py
       - name: Publish media to GitHub Pages
@@ -55,7 +61,9 @@ jobs:
         run: |
           git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
           python status.py
-          git add status.json && git commit -m "run status"
+          git add status.json
+          if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
+          git commit -m "run status"
           for n in 1 2 3; do
             git push && exit 0
             sleep 5; git pull --rebase || git rebase --abort || true

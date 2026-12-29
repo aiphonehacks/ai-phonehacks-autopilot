@@ -24,12 +24,12 @@ def preview_text(post):
         body = "\n".join(f'<img src="{u}" width="220">' for u in urls)
     return (f"@{os.environ['GH_REPO'].split('/')[0]} Post #{post['id']} for {post.get('post_on', 'today')}: "
             f"**{post['title']}**\n\n{body}\n\nCaption: {post['caption']}\n\n"
-            "It goes out at about 21:00 Tbilisi. If something is wrong, tell Claude before then.")
+            f"It goes out at about {post.get('at', '21:00')} Tbilisi. If something is wrong, tell Claude before then.")
 
 
 def queue_warning(posts, state, today_post):
     """A line for the daily comment when posts are running out, or None."""
-    left = [p for p in posts if p["id"] not in state["posted"] and p is not today_post]
+    left = [p for p in posts if p["id"] not in state["posted"] and p is not today_post and not p.get("at")]
     if len(left) > WARN_AT:
         return None
     if not left:
