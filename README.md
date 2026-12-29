@@ -20,6 +20,7 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
 | `preview.py` | Comments the morning preview link on the "Daily post preview" issue. |
 | `status.py` | Writes `status.json` after every daily run: posted or failed, link, AI label, error, posts left. |
 | `insights.py` | Nightly stats into `insights.csv` (latest) and `insights_history.csv` (one row per post and night). |
+| `flow_clips/` | Optional Flow clips added through a PR (see "Flow clips"). |
 | `docs/media/` | Media served by GitHub Pages; Instagram downloads it from there. Written by the job. |
 
 ## Workflows
@@ -75,7 +76,26 @@ account is read-only.
 
 Reels zoom in slowly from the centre, so the page name and slide number at the bottom stay in view.
 
+## Flow clips (Reels only)
+
+A Flow (Veo) clip replaces the still image and the slow zoom as a moving background; the text, page name and slide
+number go on top and stay still. Per slide, a clip comes before any image:
+
+- Names are like the images: `YYYY-MM-DD.mp4` (the whole Reel) or `YYYY-MM-DD_s1.mp4` (slide 1 only). Vertical 9:16.
+- Where: `flow_clips/` in this repo (added by Claude in a PR, wins over Drive) or Drive "01 Flow videos".
+  Hand-posted Reels there (`..._reelB.mp4`) are never used.
+- One clip runs on across the slides and starts again at a slide change when it is used up. A clip shorter than one
+  slide is slowed down. The clip's own sound is not used.
+- No clip, or a clip that can't be read: the Reel is built with images as before. Carousels never use clips.
+- Cost: Veo 3.1 Lite, 8 seconds, was 10 of the included Flow credits (Dec 29, 2026).
+
+The robot account needs read access (Viewer) to "01 Flow videos" and "03 Music". Without it both are skipped.
+
 ## Audio
+
+Flow Music from Drive "03 Music" plays quietly under the voice (average -34 dB, fade-out at the end). A post can name
+its track (`"music": "clean-tech"`), otherwise the tracks take turns. Each voice file is checked for silence before
+music is added. `sources.json` lists the clips and the track used.
 
 AI voice (`VOICE=1`) or a royalty-free `music.mp3` in the repo root; a Reel needs one of them. The free voice
 service sometimes drops the connection, so each slide is tried 4 times, and if that fails the whole Reel is voiced
