@@ -7,9 +7,9 @@ Env:   HANDLE=@yourhandle (required)  AI_IMAGES=1  VOICE=1 (free edge-tts voice)
        GEMINI_API_KEY=... uses Nano Banana (Gemini image model, paid from Cloud credits); if it is
        missing or fails, one of your earlier Drive images is reused for free, then a plain gradient.
 """
-import asyncio, base64, io, json, os, re, subprocess, sys, textwrap, time
+import asyncio, base64, io, json, math, os, re, subprocess, sys, time
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
 import requests
 from sound import check_sound
 
@@ -180,27 +180,63 @@ def slide_image(post, i, slide, w, h):
     if bg is None:
         bg = gradient(w, h, post["id"])
     else:
-        bg = bg.filter(ImageFilter.GaussianBlur(2))
-    shade = Image.new("RGBA", (w, h), (0, 0, 0, 150))
-    img = Image.alpha_composite(bg.convert("RGBA"), shade).convert("RGB")
+        bg = brighten(reframe(bg, i))
+    return Image.alpha_composite(bg.convert("RGBA"), slide_text(post, i, slide, w, h, 0)).convert("RGB")
+
+
+def reframe(bg, i):
+    """One image often serves every slide: show a different part of it each time, so the picture changes with the text."""
+    zoom, cx, cy = [(1.0, .5, .5), (1.35, .5, .9), (1.35, .1, .5), (1.35, .9, .6), (1.2, .5, .1), (1.5, .5, .6)][i % 6]
+    w, h = bg.size
+    cw, ch = int(w / zoom), int(h / zoom)
+    x, y = int((w - cw) * cx), int((h - ch) * cy)
+    return bg.crop((x, y, x + cw, y + ch)).resize((w, h), Image.LANCZOS)
+
+
+def brighten(bg, target=105):
+    """Lift a dark night-style image so it stands out in the feed. Bright images stay as they are."""
+    mean = ImageStat.Stat(bg.convert("L")).mean[0]
+    if mean >= target:
+        return bg
+    gamma = max(0.5, math.log(target / 255) / math.log(max(mean, 1) / 255))
+    return ImageEnhance.Color(bg.point([int(255 * (v / 255) ** gamma + 0.5) for v in range(256)] * 3)).enhance(1.2)
+
+
+def slide_text(post, i, slide, w, h, shade):
+    """See-through layer with a light shade, the text on a dark panel, the page name and the slide number."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, shade))
     d = ImageDraw.Draw(img)
     hook = i == 0
-    size = 96 if hook else 76
-    f = font(size)
-    lines = []
-    for para in slide["text"].split("\n"):
-        lines += textwrap.wrap(para, width=14 if hook else 18) or [""]
-    lh = int(size * 1.25)
+    size = 112 if hook else 84
+    most = w - 190  # widest line: leaves room for the panel's own edge
+    while True:  # shrink only when a long word or a long slide would not fit
+        f = font(size)
+        lines = []
+        for para in slide["text"].split("\n"):
+            line = ""
+            for word in para.split():
+                if line and d.textlength(f"{line} {word}", font=f) > most:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = f"{line} {word}".strip()
+            lines.append(line)
+        lh = int(size * 1.25)
+        if size <= 48 or (max(d.textlength(x, font=f) for x in lines) <= most and lh * len(lines) <= h * 0.55):
+            break
+        size -= 4
     y = (h - lh * len(lines)) // 2
+    wide = max(d.textlength(x, font=f) for x in lines)
+    d.rounded_rectangle(((w - wide) / 2 - 45, y - 40, (w + wide) / 2 + 45, y + lh * len(lines) + 30), radius=36,
+                        fill=(255, 214, 40, 255) if hook else (12, 12, 24, 215))
     for line in lines:
-        tw = d.textlength(line, font=f)
-        d.text(((w - tw) / 2, y), line, font=f, fill=(255, 230, 90) if hook else (255, 255, 255),
-               stroke_width=4, stroke_fill=(0, 0, 0))
+        d.text(((w - d.textlength(line, font=f)) / 2, y), line, font=f, fill=(15, 15, 20) if hook else (255, 255, 255))
         y += lh
     small = font(40)
-    d.text((60, h - 120), HANDLE, font=small, fill=(255, 255, 255))
+    d.text((60, h - 120), HANDLE, font=small, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
     n = f"{i + 1}/{len(post['slides'])}"
-    d.text((w - 60 - d.textlength(n, font=small), h - 120), n, font=small, fill=(200, 200, 200))
+    d.text((w - 60 - d.textlength(n, font=small), h - 120), n, font=small, fill=(255, 255, 255),
+           stroke_width=3, stroke_fill=(0, 0, 0))
     return img
 
 
