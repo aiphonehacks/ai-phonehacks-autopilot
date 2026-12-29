@@ -112,7 +112,10 @@ Instagram's licensed music. Finished Flow Reels are posted by the 13:00 run (see
 ## Queue
 
 Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, because the
-first two carousels, #3 and #6, reached nobody), plus Reels B (Dec 31) and C (Jan 6) at 13:00. The next batch (from Jan 16) is due by Jan 13. When the queue is empty the job stays
+first two carousels, #3 and #6, reached nobody), plus Reels B (Dec 31) and C (Jan 6) at 13:00. The next batch (from Jan 16) is due by Jan 13.
+Style since Dec 29: the problem or result in the first line, one trick per Reel in 4 to 6 short slides, a last slide that says who to
+send it to, and a caption that starts with words people search for. `say` is the spoken version of a slide with menu arrows or numbers.
+When the queue is empty the job stays
 green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
 ## Known issues
