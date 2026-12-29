@@ -105,8 +105,10 @@ Instagram's licensed music. Flow Reels with the "AI info" label are posted by ha
 
 ## Queue
 
-Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, except #19, a carousel kept as a test:
-the first two carousels, #3 and #6, reached nobody). The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
+Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, because
+the first two carousels, #3 and #6, reached nobody). Style since Dec 29: the problem or result in the first line, one trick per Reel in
+4 to 6 short slides, a last slide that says who to send it to, and a caption that starts with words people search for. `say` is the
+spoken version of a slide with menu arrows or numbers. The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
 go. When the queue is empty the job stays
 green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
