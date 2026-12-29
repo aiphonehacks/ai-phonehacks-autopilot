@@ -3,6 +3,7 @@
 Needs env: IG_USER_ID, IG_ACCESS_TOKEN, MEDIA_BASE_URL (e.g. https://<you>.github.io/<repo>/media)
 Posting only happens when POSTING_ENABLED=true; otherwise it prints what it would post (dry run).
 REPOST_ID=<id> posts that already-posted post again from its saved media, without touching the queue.
+SLOT=13:00 posts only the finished Reels planned for that time ("at" in posts.json); the normal evening run never takes those.
 """
 import datetime, hashlib, json, os, sys, time, urllib.request
 from pathlib import Path
@@ -14,6 +15,7 @@ from ig import API, TOKEN, GIVEN_USER as USER, resolve_user
 from status import note
 BASE = os.environ.get("MEDIA_BASE_URL", "").rstrip("/")
 REPOST_ID = os.environ.get("REPOST_ID", "").strip()
+SLOT = os.environ.get("SLOT", "").strip()
 LIVE = os.environ.get("POSTING_ENABLED", "false").lower() == "true"
 
 
@@ -88,16 +90,19 @@ def today():
     return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)).date().isoformat()
 
 
-def next_post(posts, state):
-    """First unposted post (by id) whose post_on date is today or earlier. Posts without post_on are always due."""
+def next_post(posts, state, slot=""):
+    """First unposted post (by id) whose post_on date is today or earlier. Posts without post_on are always due.
+    slot: "" = the daily evening queue; "13:00" = only extra Reels with that "at" time."""
     for p in sorted(posts, key=lambda p: p["id"]):
+        if p.get("at", "") != slot:
+            continue
         if p["id"] in state["posted"]:
             continue
         if p.get("post_on", "") > today():
             print(f"Next post #{p['id']} is planned for {p['post_on']}; nothing to post today.")
             return None
         return p
-    print("Queue empty: ask Claude for the next batch of posts.")
+    print(f"No extra Reel left for {slot}." if slot else "Queue empty: ask Claude for the next batch of posts.")
     return None
 
 
@@ -111,7 +116,7 @@ def main():
         if not post:
             fail(f"REPOST_ID {REPOST_ID} is not an already-posted post")
     else:
-        post = next_post(posts, state)
+        post = next_post(posts, state, SLOT)
     if not post:
         return
     note(post_id=post["id"], title=post["title"])
@@ -122,7 +127,7 @@ def main():
     if LIVE and not (USER and TOKEN and BASE):
         missing = [n for n, v in (("IG_USER_ID", USER), ("IG_ACCESS_TOKEN", TOKEN), ("MEDIA_BASE_URL", BASE)) if not v]
         fail("Missing settings (names only): " + ", ".join(missing))
-    caption = post["caption"].strip() + "\n\nVisuals and voice made with AI. App names are for info only, not sponsored.\n\n" + " ".join("#" + h for h in post["hashtags"][:5])
+    caption = post["caption"].strip() + f"\n\n{post.get('made_with_ai', 'Visuals and voice')} made with AI. App names are for info only, not sponsored.\n\n" + " ".join("#" + h for h in post["hashtags"][:5])
     media = f"{BASE}/{post['id']}"
     print(f"Next post #{post['id']} ({post['type']}): {post['title']}\n{caption}\n")
     reel = ROOT / "docs" / "media" / str(post["id"]) / "reel.mp4"

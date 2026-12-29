@@ -32,6 +32,8 @@ def result(run, job):
 def main():
     run = json.loads(RUN.read_text()) if RUN.exists() else {}
     job = os.environ.get("JOB_STATUS", "")
+    if os.environ.get("SLOT") and job == "success" and not run.get("post_id"):
+        return  # no extra Reel today: don't hide the evening result behind an empty entry
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)
     entry = {"time_tbilisi": now.strftime("%Y-%m-%d %H:%M"),
              "result": result(run, job),
@@ -41,7 +43,7 @@ def main():
         entry["error"] = "a step outside post.py failed, see the log"
     posts = json.loads((ROOT / "posts.json").read_text())
     posted = json.loads((ROOT / "state.json").read_text())["posted"]
-    left = [p for p in posts if p["id"] not in posted]
+    left = [p for p in posts if p["id"] not in posted and not p.get("at")]  # the daily queue only
     old = json.loads(STATUS.read_text())["runs"] if STATUS.exists() else []
     STATUS.write_text(json.dumps({
         "posts_left": len(left), "last_planned_post": max((p.get("post_on", "") for p in left), default=""),

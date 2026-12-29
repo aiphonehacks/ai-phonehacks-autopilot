@@ -1,5 +1,37 @@
 [
   {
+    "id": 102,
+    "type": "reel",
+    "title": "Flow Reel B: 2027 goal",
+    "post_on": "2026-12-31",
+    "at": "13:00",
+    "made_with_ai": "Video and music",
+    "caption": "Let AI handle emails, plans and notes in 2027, for free. What's the first boring task you'd hand over? Happy New Year from @ai.phonehacks.",
+    "hashtags": [
+      "newyear2027",
+      "aitools",
+      "productivity",
+      "chatgpt",
+      "ai"
+    ]
+  },
+  {
+    "id": 103,
+    "type": "reel",
+    "title": "Flow Reel C: free vs paid AI",
+    "post_on": "2027-01-06",
+    "at": "13:00",
+    "made_with_ai": "Video and music",
+    "caption": "You probably don't need to pay for AI. My free list:\n\n1. Gemini or Claude: daily chats and writing\n2. ChatGPT: everyday questions and images\n3. Canva: invites and posters\n4. Google Lens: copy or translate any text\n\nThe free plans have limits, but they're enough for most people. Save this list, and send it to someone who pays for AI.",
+    "hashtags": [
+      "freeaitools",
+      "aitools",
+      "techtips",
+      "chatgpt",
+      "ai"
+    ]
+  },
+  {
     "id": 1,
     "type": "reel",
     "title": "3 free AI tools that feel illegal to know",
