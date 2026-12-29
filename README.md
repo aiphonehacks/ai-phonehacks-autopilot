@@ -38,6 +38,8 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
   post to `insights.csv`, with `manual` as post_id for Reels Giorgi posts by hand. `insights_history.csv` keeps every
   night's numbers with the post's age in days, so posts are compared at the same age. Reach, saves, shares and views need
   `instagram_manage_insights` on the token (there since Dec 26); without it they stay empty. Duet reads it for its daily and weekly emails.
+  For Reels it also saves `avg_watch_sec` (average seconds watched) and `skip_rate`, and `insights_history.csv` has the page's `followers`
+  that night. Instagram can take up to 48 hours to fill these in, and an empty cell means "not given", not zero.
 - **Preview media (never posts)** (`test-media.yml`, scheduled 08:30, arrives around 09:20 Tbilisi): builds today's post, checks the
   Reel's sound, saves the media and comments the link on the "Daily post preview" issue, so GitHub emails Giorgi.
   The 21:00 job posts exactly that media; if the morning build failed, it builds again. Manual run with
@@ -63,6 +65,10 @@ Background order per slide:
 3. Backup, free: one of Giorgi's images from an earlier day (from `02 Images` or its `used` subfolder), the same
    for the whole post, never one kept for a coming post.
 4. A plain gradient, only if there is no earlier image or Drive can't be read.
+
+Slide look: the image is never blurred; a dark one is brightened (`brighten`) and each slide shows a different part of
+it (`reframe`), so the picture changes with the text. The first slide's text is black on a yellow panel, the others white on a dark
+panel, and long text shrinks to fit.
 
 Images are built once per post (a `.built` marker) and reused on reruns. Each post's `sources.json` lists the
 Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job only reads for the backup. The robot

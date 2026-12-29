@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 from ig import API, TOKEN, resolve_user
 HISTORY = ROOT / "insights_history.csv"
 METRICS = ["reach", "saved", "shares", "views", "total_interactions"]
+REEL_METRICS = {"ig_reels_avg_watch_time": "avg_watch_sec", "reels_skip_rate": "skip_rate"}  # API name: column
 
 
 def fail(msg):
@@ -36,9 +37,21 @@ def insights(mid):
     return {}
 
 
+def reel_insights(mid):
+    """Average seconds watched and skip rate, one call each, so one missing metric never costs the other. Empty if not given."""
+    out = {}
+    for metric, col in REEL_METRICS.items():
+        try:
+            v = get(f"{mid}/insights", metric=metric)["data"][0]["values"][0]["value"]
+            out[col] = round(v / 1000, 1) if col == "avg_watch_sec" else v  # the API gives milliseconds
+        except (KeyError, IndexError, TypeError):
+            pass
+    return out
+
+
 def save_history(rows, today):
     """Add today's numbers per post, so posts can be compared at the same age (a new post always has fewer)."""
-    cols = ["stats_date", "age_days", "post_id", "type", "likes", "comments", *METRICS, "permalink"]
+    cols = ["stats_date", "age_days", "post_id", "type", "likes", "comments", *METRICS, *REEL_METRICS.values(), "followers", "permalink"]
     old = []
     if HISTORY.exists():
         with open(HISTORY, newline="") as f:
@@ -66,14 +79,16 @@ def main():
         odd = sum(1 for c in TOKEN if not c.isalnum())
         fail(f"Instagram API error: {d['error']} | token check: length {len(TOKEN)}, starts with {TOKEN[:4]!r}, "
              f"non-letter/digit chars {odd}")
+    followers = get(user, fields="followers_count").get("followers_count", "")
     for m in d.get("data", []):
         cap = (m.get("caption") or "").split("\n")[0]
         pid = next((p["id"] for p in posts.values() if p["caption"].strip().split("\n")[0] == cap), "manual")
         rows.append({"date": m["timestamp"][:10], "post_id": pid, "type": m.get("media_type", ""),
                      "likes": m.get("like_count", ""), "comments": m.get("comments_count", ""),
-                     **{k: "" for k in METRICS}, **insights(m["id"]),
+                     **{k: "" for k in [*METRICS, *REEL_METRICS.values()]}, **insights(m["id"]),
+                     **(reel_insights(m["id"]) if m.get("media_type") == "VIDEO" else {}), "followers": followers,
                      "caption": cap[:80], "permalink": m.get("permalink", "")})
-    cols = ["date", "post_id", "type", "likes", "comments", *METRICS, "caption", "permalink"]
+    cols = ["date", "post_id", "type", "likes", "comments", *METRICS, *REEL_METRICS.values(), "caption", "permalink"]
     with open(ROOT / "insights.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
