@@ -4,15 +4,15 @@ Posts one AI-made Reel or carousel a day to Instagram at 17:00 UTC (21:00 Tbilis
 GitHub Actions (runs the jobs), GitHub Pages (hosts the media from `docs/`), Giorgi's Gemini images from Drive,
 free AI voice (edge-tts) and the official Instagram API.
 
-Live since Dec 21, 2026. Claude writes the posts (`posts.json`) in batches and opens a PR; Giorgi reviews
-every PR before it is merged. The daily routine for people (Giorgi, Duet) lives in the Drive doc
+Live since Dec 21, 2026. Claude writes the posts (`posts.json`) in batches, tests them in a PR and
+merges posts, media and small fixes itself (Giorgi's choice, Dec 29). Access, secrets and paid tools still need Giorgi's yes. The daily routine for people (Giorgi, Duet) lives in the Drive doc
 "How we work – guide" (folder "Ai Phonehacks"), not here.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `posts.json` | Post queue. Each post has `id`, `type` (reel/carousel), `slides`, caption, `post_on`, optional `image_on`. |
+| `posts.json` | Post queue. Each post has `id`, `type` (reel/carousel), `slides`, caption, `post_on`, optional `image_on`, `at` (extra Reel). |
 | `state.json` | Ids already posted, so nothing posts twice. Written by the job. |
 | `make_media.py` | Builds slides/Reel for the next post into `docs/media/<id>/`. |
 | `sound.py` | Sound check: a silent Reel is never built or posted. |
@@ -34,8 +34,14 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
   Any failure fails the job and GitHub emails you.
   Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
   Instagram first). It never touches the queue.
+- **Extra Reels at 13:00** (same workflow, second schedule at 08:45 UTC, so it lands around 13:00 to 13:30 Tbilisi): posts a
+  finished video, such as a Flow Reel, next to the daily post. Add it in a PR: the video as `docs/media/<id>/reel.mp4` and an
+  entry in `posts.json` with `"at": "13:00"`, `post_on`, no `slides`, and an id from 102 up (102 = Reel B, 103 = Reel C). It
+  goes through the same sound check, AI label, `state.json` and `status.json` as the daily post. The evening run never
+  takes these, and they don't count in `posts_left`. If the run fails, start the workflow by hand with `slot` = `13:00`;
+  otherwise the next day's run tries again. Days without an extra Reel post nothing and leave `status.json` alone.
 - **Save insights (read-only)** (00:00 Tbilisi): writes likes, comments, reach, saves, shares and views per
-  post to `insights.csv`, with `manual` as post_id for Reels Giorgi posts by hand. `insights_history.csv` keeps every
+  post to `insights.csv`, with `manual` as post_id for posts made by hand (Reel A). `insights_history.csv` keeps every
   night's numbers with the post's age in days, so posts are compared at the same age. Reach, saves, shares and views need
   `instagram_manage_insights` on the token (there since Dec 26); without it they stay empty. Duet reads it for its daily and weekly emails.
   For Reels it also saves `avg_watch_sec` (average seconds watched) and `skip_rate`, and `insights_history.csv` has the page's `followers`
@@ -71,7 +77,7 @@ it (`reframe`), so the picture changes with the text. The first slide's text is 
 panel, and long text shrinks to fit.
 
 Images are built once per post (a `.built` marker) and reused on reruns. Each post's `sources.json` lists the
-Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job only reads for the backup. The robot
+Drive files used. Used files can stay in `02 Images`; the job also reads `02 Images/used` for the backup. The robot
 account is read-only.
 
 Reels zoom in slowly from the centre, so the page name and slide number at the bottom stay in view.
@@ -83,7 +89,7 @@ number go on top and stay still. Per slide, a clip comes before any image:
 
 - Names are like the images: `YYYY-MM-DD.mp4` (the whole Reel) or `YYYY-MM-DD_s1.mp4` (slide 1 only). Vertical 9:16.
 - Where: `flow_clips/` in this repo (added by Claude in a PR, wins over Drive) or Drive "01 Flow videos".
-  Hand-posted Reels there (`..._reelB.mp4`) are never used.
+  Finished Reels there (`..._reelB_READY.mp4`) are never used as clips.
 - One clip runs on across the slides and starts again at a slide change when it is used up. A clip shorter than one
   slide is slowed down. The clip's own sound is not used.
 - No clip, or a clip that can't be read: the Reel is built with images as before. Carousels never use clips.
@@ -101,15 +107,15 @@ AI voice (`VOICE=1`) or a royalty-free `music.mp3` in the repo root; a Reel need
 service sometimes drops the connection, so each slide is tried 4 times, and if that fails the whole Reel is voiced
 again with the next of 4 voices (`VOICE_NAMES`; `sources.json` says which one was used). If all fail, or the Reel is quieter
 than -50 dB, the job fails and nothing is posted: run the workflow again later that day. The API cannot add
-Instagram's licensed music. Flow Reels with the "AI info" label are posted by hand, not by this job.
+Instagram's licensed music. Finished Flow Reels are posted by the 13:00 run (see "Workflows").
 
 ## Queue
 
-Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, because
-the first two carousels, #3 and #6, reached nobody). Style since Dec 29: the problem or result in the first line, one trick per Reel in
-4 to 6 short slides, a last slide that says who to send it to, and a caption that starts with words people search for. `say` is the
-spoken version of a slide with menu arrows or numbers. The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
-go. When the queue is empty the job stays
+Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, because the
+first two carousels, #3 and #6, reached nobody), plus Reels B (Dec 31) and C (Jan 6) at 13:00. The next batch (from Jan 16) is due by Jan 13.
+Style since Dec 29: the problem or result in the first line, one trick per Reel in 4 to 6 short slides, a last slide that says who to
+send it to, and a caption that starts with words people search for. `say` is the spoken version of a slide with menu arrows or numbers.
+When the queue is empty the job stays
 green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
 ## Known issues
