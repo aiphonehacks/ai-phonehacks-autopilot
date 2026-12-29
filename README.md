@@ -29,7 +29,7 @@ every PR before it is merged. The daily routine for people (Giorgi, Duet) lives 
   (Tbilisi time), pushes the media, posts with Instagram's AI label
   (`is_ai_generated`), saves the id to `state.json` right away, then checks the post is live and has the AI label.
   The result of the last 14 runs is saved in `status.json`, also after a failure, so Duet and Claude can read it
-  without the Actions page: https://raw.githubusercontent.com/aiphonehacks/ai-phonehacks-autopilot/main/status.json (link works after the first run).
+  without the Actions page: https://raw.githubusercontent.com/aiphonehacks/ai-phonehacks-autopilot/main/status.json.
   Any failure fails the job and GitHub emails you.
   Manual run with `repost_id` = post an already-posted id again from its saved media (delete the old one in
   Instagram first). It never touches the queue.
@@ -67,16 +67,20 @@ Images are built once per post (a `.built` marker) and reused on reruns. Each po
 Drive files used. Used files go by hand (Giorgi or Duet) to `02 Images/used`, which the job only reads for the backup. The robot
 account is read-only.
 
+Reels zoom in slowly from the centre, so the page name and slide number at the bottom stay in view.
+
 ## Audio
 
 AI voice (`VOICE=1`) or a royalty-free `music.mp3` in the repo root; a Reel needs one of them. The free voice
-service sometimes drops the connection, so each slide is tried 6 times. If it still fails, or the Reel is quieter
+service sometimes drops the connection, so each slide is tried 4 times, and if that fails the whole Reel is voiced
+again with the next of 4 voices (`VOICE_NAMES`; `sources.json` says which one was used). If all fail, or the Reel is quieter
 than -50 dB, the job fails and nothing is posted: run the workflow again later that day. The API cannot add
 Instagram's licensed music. Flow Reels with the "AI info" label are posted by hand, not by this job.
 
 ## Queue
 
-Current queue: posts #1–26, Dec 21 to Jan 15. The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
+Current queue: posts #1–26, Dec 21 to Jan 15 (all Reels from #10 on, except #19, a carousel kept as a test:
+the first two carousels, #3 and #6, reached nobody). The next batch (from Jan 16) is due as a PR by Jan 13, after Giorgi's
 go. When the queue is empty the job stays
 green and posts nothing; the morning comment warns once 7 or fewer posts are left after today's. Future-dated posts are safe to merge early.
 
