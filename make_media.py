@@ -240,7 +240,7 @@ def build_reel(post, d):
         frames = int(dur * 30)
         seg = d / f"seg_{i + 1}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf",
-                        f"scale=1188:2112,zoompan=z='min(zoom+0.0007,1.06)':d={frames}:s=1080x1920:fps=30,format=yuv420p",
+                        f"scale=1188:2112,zoompan=z='min(zoom+0.0007,1.06)':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d={frames}:s=1080x1920:fps=30,format=yuv420p",
                         "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", str(seg)], check=True)
         segs.append(seg)
     lst = d / "segs.txt"
