@@ -453,7 +453,7 @@ def main():
     for pid in ids:
         post = posts[pid]
         d = OUT / str(pid)
-        if post.get("at"):  # a finished video, added by Claude in a PR: never rebuild it
+        if post.get("at") or post.get("finished"):  # a finished video, added by Claude in a PR: never rebuild it
             check_sound(d / "reel.mp4")
             continue
         if not sys.argv[1:] and (d / ".built").exists():

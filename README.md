@@ -76,6 +76,9 @@ Slide look: the image is never blurred; a dark one is brightened (`brighten`) an
 it (`reframe`), so the picture changes with the text. The first slide's text is black on a yellow panel, the others white on a dark
 panel, and long text shrinks to fit.
 
+A daily post with `"finished": true` has a ready video in `docs/media/<id>/reel.mp4`, added in a PR, and is never rebuilt. #13 (Jan 2) is the
+first: a test of an animated phone demo, to compare with the other Reels before making more.
+
 Images are built once per post (a `.built` marker) and reused on reruns. Each post's `sources.json` lists the
 Drive files used. Used files can stay in `02 Images`; the job also reads `02 Images/used` for the backup. The robot
 account is read-only.
