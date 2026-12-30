@@ -503,6 +503,7 @@
     "id": 13,
     "type": "reel",
     "title": "Hidden iPhone trick: Back Tap",
+    "finished": true,
     "post_on": "2027-01-02",
     "needs": "Queue posts #1-#10 published (automatic, one a day)",
     "slides": [
