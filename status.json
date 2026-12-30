@@ -1,7 +1,16 @@
 {
- "posts_left": 17,
+ "posts_left": 16,
  "last_planned_post": "2027-01-15",
  "runs": [
+  {
+   "time_tbilisi": "2026-12-30 21:35",
+   "result": "posted",
+   "post_id": 10,
+   "title": "3 email prompts that save hours",
+   "link": "https://www.instagram.com/reel/DhlM4JCCxs4/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/52803668168"
+  },
   {
    "time_tbilisi": "2026-12-29 21:37",
    "result": "posted",
