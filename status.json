@@ -1,7 +1,16 @@
 {
- "posts_left": 16,
+ "posts_left": 15,
  "last_planned_post": "2027-01-15",
  "runs": [
+  {
+   "time_tbilisi": "2026-12-31 21:38",
+   "result": "posted",
+   "post_id": 11,
+   "title": "Stop paying for these 3 AI tools",
+   "link": "https://www.instagram.com/reel/Dhnx_cNN6zy/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/53009785264"
+  },
   {
    "time_tbilisi": "2026-12-31 13:30",
    "result": "posted",
