@@ -3,6 +3,15 @@
  "last_planned_post": "2027-01-15",
  "runs": [
   {
+   "time_tbilisi": "2026-12-31 13:30",
+   "result": "posted",
+   "post_id": 102,
+   "title": "Flow Reel B: 2027 goal",
+   "link": "https://www.instagram.com/reel/Dhm6JnuI2Tj/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/52939860409"
+  },
+  {
    "time_tbilisi": "2026-12-30 21:35",
    "result": "posted",
    "post_id": 10,
