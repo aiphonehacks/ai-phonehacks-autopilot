@@ -1,7 +1,16 @@
 {
- "posts_left": 15,
+ "posts_left": 14,
  "last_planned_post": "2027-01-15",
  "runs": [
+  {
+   "time_tbilisi": "2027-01-01 21:31",
+   "result": "posted",
+   "post_id": 12,
+   "title": "3 AI prompts for New Year goals",
+   "link": "https://www.instagram.com/reel/DhqV8F2hK2o/",
+   "ai_label": true,
+   "log": "https://github.com/aiphonehacks/ai-phonehacks-autopilot/actions/runs/53173474607"
+  },
   {
    "time_tbilisi": "2026-12-31 21:38",
    "result": "posted",
